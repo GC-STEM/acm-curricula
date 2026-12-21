@@ -1,5 +1,54 @@
 {
   "schema_version": "1.0.0",
-  "source_sha256": null,
-  "decisions": []
+  "source_sha256": "8fc7212255af71eb4458122ccb8a93052601e6a2fff59d7c2f4e2db18081b72e",
+  "decisions": [
+    {
+      "id": "SEP-2026-12-21-01",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Manual comparison confirmed 21 punctuation or formatting variants, one omitted bibliographic citation in SEP-Ethical-Analysis:2, and one semantically equivalent rephrasing in SEP-Sustainability:2. Retain the Body of Knowledge wording, citation, core classification, and identifiers, and preserve detailed table wording and its row-level skill evidence independently. No source-data patch is warranted.",
+      "source_locator": "cs2023-html: SEP Body of Knowledge and detailed Table of Core Topics, including Body of Knowledge lines 121795 and 122535; exact corresponding table locators are listed in issue_ids.",
+      "issue_ids": [
+        "topic-wording-difference:SEP-Context:1:142987",
+        "topic-wording-difference:SEP-Context:2:142993",
+        "topic-wording-difference:SEP-Context:3:142999",
+        "topic-wording-difference:SEP-Context:4:143007",
+        "topic-wording-difference:SEP-Ethical-Analysis:2:143155",
+        "topic-wording-difference:SEP-Communication:2:143792",
+        "topic-wording-difference:SEP-Sustainability:2:143918",
+        "topic-wording-difference:SEP-Sustainability:3:143929",
+        "topic-wording-difference:SEP-Sustainability:4:143995",
+        "topic-wording-difference:SEP-Sustainability:5:144001",
+        "topic-wording-difference:SEP-Sustainability:6:144009",
+        "topic-wording-difference:SEP-History:1:144069",
+        "topic-wording-difference:SEP-History:2:144074",
+        "topic-wording-difference:SEP-History:3:144114",
+        "topic-wording-difference:SEP-History:4:144122",
+        "topic-wording-difference:SEP-History:5:144128",
+        "topic-wording-difference:SEP-History:6:144133",
+        "topic-wording-difference:SEP-History:7:144140",
+        "topic-wording-difference:SEP-History:8:144147",
+        "topic-wording-difference:SEP-Economies:1:144225",
+        "topic-wording-difference:SEP-Economies:2:144231",
+        "topic-wording-difference:SEP-Economies:5:144248",
+        "topic-wording-difference:SEP-DEIA:6:144476"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "SEP-2026-12-21-02",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "The hour-summary title History corresponds to Computing History, and the Security and DEIA titles vary only in comma placement. The three summary hyperlinks lead directly to the corresponding KU anchors in the source. Retain canonical KU headings, original summary titles, anchors, and verified hour allocations without alteration. Detailed and overview totals independently reconcile to 18 CS Core and 14 KA Core hours.",
+      "source_locator": "cs2023-html: SEP overview rows 121500, 121544, and 121566; hyperlink anchors _heading=h.wvtroioc1x4s, _heading=h.cvvxn1gexlpt, and _heading=h.x2dau3v8japl, respectively.",
+      "issue_ids": [
+        "hour-title-variant:SEP-History:121500",
+        "hour-title-variant:SEP-Security:121544",
+        "hour-title-variant:SEP-DEIA:121566"
+      ],
+      "action": "accept_source",
+      "patches": []
+    }
+  ]
 }
