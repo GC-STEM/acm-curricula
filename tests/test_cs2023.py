@@ -13,6 +13,7 @@ from parsers.cs2023 import (
     classification,
     expand_rows,
     marker,
+    mixed_skill_levels,
     parse_catalog,
     parse_ka,
     parse_unit,
@@ -100,6 +101,22 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(marker(doc.blocks[0]), (1, "1", "First"))
         self.assertEqual(marker(doc.blocks[1]), (2, "a", "Second"))
 
+    def test_mixed_skill_levels(self) -> None:
+        levels, complete = mixed_skill_levels(
+            "CS-Core: Apply KA-Core: Apply, Develop, Explain"
+        )
+        self.assertTrue(complete)
+        self.assertEqual(
+            levels, {"cs_core": ["Apply"], "ka_core": ["Explain", "Apply", "Develop"]}
+        )
+        shared, complete = mixed_skill_levels("Apply, Develop, Explain")
+        self.assertTrue(complete)
+        self.assertEqual(shared["cs_core"], shared["ka_core"])
+        partial, complete = mixed_skill_levels("KA-Core: Explain")
+        self.assertFalse(complete)
+        self.assertEqual(partial["cs_core"], [])
+        self.assertEqual(partial["ka_core"], ["Explain"])
+
     def test_mapping_fingerprint_and_review_gate(self) -> None:
         index = {
             "cs2023:AI-Test": {
@@ -182,6 +199,35 @@ class ParserTests(unittest.TestCase):
                     self.assertTrue(
                         any(g["core"] == "cs_ka_core" for g in data["hour_groups"])
                     )
+                    mixed_units = {
+                        u["id"]: u
+                        for u in units
+                        if u["id"] in {"MSF-Discrete", "MSF-Probability"}
+                    }
+                    self.assertEqual(len(mixed_units), 2)
+                    all_levels = ["Apply", "Develop", "Explain"]
+                    for ku, cs_levels in (
+                        ("MSF-Discrete", all_levels),
+                        ("MSF-Probability", ["Apply"]),
+                    ):
+                        for topic in mixed_units[ku]["topics"]:
+                            self.assertEqual(topic["core"], "cs_core")
+                            self.assertEqual(topic["skill_levels"], cs_levels)
+                            self.assertEqual(
+                                topic["skill_levels_by_core"],
+                                {"cs_core": cs_levels, "ka_core": all_levels},
+                            )
+                            for evidence in topic["skill_evidence"]:
+                                self.assertEqual(
+                                    set(evidence["skill_levels"]), set(cs_levels)
+                                )
+                                self.assertEqual(
+                                    set(evidence["skill_levels_by_core"]["ka_core"]),
+                                    set(all_levels),
+                                )
+                    self.assertEqual(len(issues), 14)
+                    self.assertEqual(data["core_hours"]["allocated_cs_core"], 55)
+                    self.assertEqual(data["core_hours"]["ka_core"], 145)
                 if ka == "AL":
                     self.assertTrue(
                         any(i["code"] == "compound-skill-row" for i in issues)

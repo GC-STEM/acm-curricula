@@ -110,12 +110,17 @@ def main() -> None:
                     "source_line": topic["location"]["line"],
                 }
                 index.append(identity)
+                by_core = topic.get(
+                    "skill_levels_by_core", {topic["core"]: topic["skill_levels"]}
+                )
                 topics.append(
                     {
                         **topic,
                         **identity,
                         "ku_id": unit["id"],
                         "skill_levels": "; ".join(topic["skill_levels"]),
+                        "cs_core_skill_levels": "; ".join(by_core.get("cs_core", [])),
+                        "ka_core_skill_levels": "; ".join(by_core.get("ka_core", [])),
                         "cross_references": "; ".join(topic["cross_references"]),
                     }
                 )
@@ -218,6 +223,8 @@ def main() -> None:
             "number",
             "core",
             "skill_levels",
+            "cs_core_skill_levels",
+            "ka_core_skill_levels",
             "skill_coverage",
             "text",
             "cross_references",

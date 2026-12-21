@@ -26,7 +26,16 @@ records. Multiple row-level skill values do not establish individually
 assigned proficiency. No skill level is inferred for illustrative LOs.
 Mixed `CS/KA` table rows are represented as `cs_ka_core` evidence; the body
 classification remains unchanged, because the KA treatment can extend the
-same topic at greater depth.
+same topic at greater depth. For mixed rows, `skill_levels_by_core` in each
+topic and its source-row evidence retains separate CS Core and KA Core lists.
+The canonical `skill_levels` corresponds to the body's topic classification,
+not a union of both tiers. An unqualified mixed-row list applies to both
+tiers. Incomplete tier-qualified lists generate a review item. The
+`topics.csv` export includes separate `cs_core_skill_levels` and
+`ka_core_skill_levels` columns for source-specified recommendations.
+These still represent row-level evidence, not independently assigned
+topic or LO proficiency. Institutional mapping uses the separate
+`skill_attainment` field.
 
 The overview hour table gives independently allocated and shared CS Core
 and KA Core hours, with raw cells preserved. Detailed-table group records
@@ -41,7 +50,9 @@ subtotal, raw numeric component subtotal and the comparison basis.
 
 AI's benchmark: 12 allocated CS Core, 4 shared, 16 gross, and 18 KA Core.
 AL contains compound cross-KU skill rows and detailed CS-only allocations;
-MSF includes combined CS/KA ranges; SE has nonmatching allocated and
+MSF includes combined CS/KA ranges. The approved MSF ledger reconciles
+these to the explicit overview allocations without treating either endpoint
+as a separately additive hour value; SE has nonmatching allocated and
 shared-hour bases in different tables. These are reviewable source issues,
 not evidence of malformed JSON. A blank source cell is not numeric zero.
 

@@ -486,6 +486,30 @@ def compact_marker(text: str) -> tuple[str, str] | None:
     return ".".join(x.lower() for x in (decimal, alpha, roman) if x), content
 
 
+def skill_names(text: str) -> list[str]:
+    """Extract publisher skill labels in the standard evidence order."""
+    return [name for name in SKILLS if re.search(rf"\b{name}\b", text, re.IGNORECASE)]
+
+
+def mixed_skill_levels(text: str) -> tuple[dict[str, list[str]], bool]:
+    """Preserve CS/KA recommendations independently, never merging labeled tiers."""
+    labels = list(re.finditer(r"\b(CS|KA)[-\s]+Core\s*:\s*", text, re.IGNORECASE))
+    if not labels:
+        shared = skill_names(text)
+        return {"cs_core": shared, "ka_core": shared.copy()}, bool(shared)
+    tier_values: dict[str, list[str]] = {"cs_core": [], "ka_core": []}
+    counts = {"cs_core": 0, "ka_core": 0}
+    for index, match in enumerate(labels):
+        key = f"{match.group(1).lower()}_core"
+        counts[key] += 1
+        end = labels[index + 1].start() if index + 1 < len(labels) else len(text)
+        tier_values[key] = (
+            skill_names(text[match.end() : end]) if counts[key] == 1 else []
+        )
+    complete = all(counts[key] == 1 and tier_values[key] for key in counts)
+    return tier_values, complete
+
+
 def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> None:
     ka = result["id"]
     title = result["title"]
@@ -534,11 +558,19 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
         core = {"CS": "cs_core", "KA": "ka_core", "CS/KA": "cs_ka_core"}.get(
             core_cell.text.upper()
         )
-        skills = [
-            name
-            for name in SKILLS
-            if re.search(rf"\b{name}\b", skill_cell.text, re.IGNORECASE)
-        ]
+        skills = skill_names(skill_cell.text)
+        tiers: dict[str, list[str]] | None = None
+        if core == "cs_ka_core":
+            tiers, complete = mixed_skill_levels(skill_cell.text)
+            if not complete:
+                issues.append(
+                    issue(
+                        "ambiguous-tier-skill-row",
+                        raw_row["id"],
+                        "Mixed CS/KA row has incomplete or repeated skill-tier labels; retain raw evidence.",
+                        rowline,
+                    )
+                )
         group = groups.setdefault(
             hour_cell.line,
             {
@@ -651,19 +683,30 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
                         severity="warning",
                     )
                 )
-            topic["skill_levels"] = sorted(set(topic["skill_levels"]) | set(skills))
-            topic["skill_evidence"].append(
-                {
-                    "location": location(block.line),
-                    "skill_levels": skills,
-                    "hours_group_id": group["id"],
-                    "table_text": content,
-                    "scope": "table_row",
-                    "row_id": raw_row["id"],
-                    "table_core": core,
-                    "skill_raw": skill_cell.text,
-                }
+            matched_skills = tiers[topic["core"]] if tiers is not None else skills
+            topic["skill_levels"] = sorted(
+                set(topic["skill_levels"]) | set(matched_skills)
             )
+            evidence: Json = {
+                "location": location(block.line),
+                "skill_levels": matched_skills,
+                "hours_group_id": group["id"],
+                "table_text": content,
+                "scope": "table_row",
+                "row_id": raw_row["id"],
+                "table_core": core,
+                "skill_raw": skill_cell.text,
+            }
+            if tiers is not None:
+                evidence["skill_levels_by_core"] = tiers
+                by_core = topic.setdefault(
+                    "skill_levels_by_core", {"cs_core": [], "ka_core": []}
+                )
+                for designation, levels in tiers.items():
+                    by_core[designation] = sorted(
+                        set(by_core[designation]) | set(levels)
+                    )
+            topic["skill_evidence"].append(evidence)
             if topic["id"] not in group["topic_ids"]:
                 group["topic_ids"].append(topic["id"])
             if topic["id"] not in raw_row["linked_topic_ids"]:

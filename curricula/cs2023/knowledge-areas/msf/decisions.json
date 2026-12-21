@@ -1,5 +1,42 @@
 {
   "schema_version": "1.0.0",
-  "source_sha256": null,
-  "decisions": []
+  "source_sha256": "8fc7212255af71eb4458122ccb8a93052601e6a2fff59d7c2f4e2db18081b72e",
+  "decisions": [
+    {
+      "id": "MSF-2026-12-21-01",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Manual comparison of the Body of Knowledge and detailed core-topic table confirms punctuation, abbreviation, and acronym-expansion differences only; the ten corresponding topics retain the body wording and classification, with separate table wording and skill evidence. No source-data patch is warranted.",
+      "source_locator": "cs2023-html: MSF-Statistics body lines 108986-108991; MSF-Linear lines 109186 and 109230; MSF-Calculus lines 109565-109611; detailed table topic locators in issue_ids.",
+      "issue_ids": [
+        "topic-wording-difference:MSF-Statistics:3:144820",
+        "topic-wording-difference:MSF-Statistics:4:144825",
+        "topic-wording-difference:MSF-Linear:1:144865",
+        "topic-wording-difference:MSF-Linear:8:144925",
+        "topic-wording-difference:MSF-Calculus:2:144965",
+        "topic-wording-difference:MSF-Calculus:3:144971",
+        "topic-wording-difference:MSF-Calculus:6:144988",
+        "topic-wording-difference:MSF-Calculus:7:144994",
+        "topic-wording-difference:MSF-Calculus:8:145000",
+        "topic-wording-difference:MSF-Calculus:9:145006"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "MSF-2026-12-21-02",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "The MSF overview explicitly allocates Discrete Mathematics 29 CS Core and 11 additional KA Core hours; Probability 11 CS Core and 29 additional KA Core hours. Each totals 40. The detailed raw cells 29-40 and 11-40 denote CS Core to combined coverage, not additive pairs or separately assigned per-topic hours. Preserve the raw mixed-tier cells and null scalar values; use the explicit overview allocations for calculations. Across all five KUs, CS Core totals 55 and additional KA Core totals 145 (200 combined), matching the KA summary. The detailed scalar subtotals of 15 and 105 exclude mixed-tier cells and therefore remain not_comparable independently. No source-data patch is warranted.",
+      "source_locator": "cs2023-html: MSF overview lines 108314-108418 and narrative note; detailed hour cells lines 144692 and 144759; cs2023-publication: printed pages 186 and 387, https://ieeecs-media.computer.org/media/education/reports/CS2023.pdf.",
+      "issue_ids": [
+        "non-scalar-hour-cell:MSF:hours:144692:144692",
+        "non-scalar-hour-cell:MSF:hours:144759:144759",
+        "hour-table-reconciliation:MSF:cs_core:108168",
+        "hour-table-reconciliation:MSF:ka_core:108168"
+      ],
+      "action": "accept_source",
+      "patches": []
+    }
+  ]
 }

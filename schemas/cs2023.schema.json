@@ -159,7 +159,8 @@
                       "Evaluate",
                       "Develop"
                     ]
-                  }
+                  },
+                  "description": "Source row skill levels corresponding to the topic's Body of Knowledge core classification."
                 },
                 "skill_evidence": {
                   "type": "array",
@@ -200,7 +201,8 @@
                             "Evaluate",
                             "Develop"
                           ]
-                        }
+                        },
+                        "description": "Source row skill levels corresponding to the topic's Body of Knowledge core classification."
                       },
                       "hours_group_id": {
                         "type": "string",
@@ -227,6 +229,41 @@
                       },
                       "skill_raw": {
                         "type": "string"
+                      },
+                      "skill_levels_by_core": {
+                        "description": "Publisher-specified skill levels for a mixed CS/KA Core table row; not locally inferred and not individual outcome assignments.",
+                        "type": "object",
+                        "properties": {
+                          "cs_core": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "Explain",
+                                "Apply",
+                                "Evaluate",
+                                "Develop"
+                              ]
+                            },
+                            "uniqueItems": true
+                          },
+                          "ka_core": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "Explain",
+                                "Apply",
+                                "Evaluate",
+                                "Develop"
+                              ]
+                            },
+                            "uniqueItems": true
+                          }
+                        },
+                        "required": [
+                          "cs_core",
+                          "ka_core"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -253,6 +290,41 @@
                     "unmatched",
                     "not_applicable"
                   ]
+                },
+                "skill_levels_by_core": {
+                  "description": "Publisher-specified skill levels for a mixed CS/KA Core table row; not locally inferred and not individual outcome assignments.",
+                  "type": "object",
+                  "properties": {
+                    "cs_core": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "Explain",
+                          "Apply",
+                          "Evaluate",
+                          "Develop"
+                        ]
+                      },
+                      "uniqueItems": true
+                    },
+                    "ka_core": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "Explain",
+                          "Apply",
+                          "Evaluate",
+                          "Develop"
+                        ]
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "cs_core",
+                    "ka_core"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [

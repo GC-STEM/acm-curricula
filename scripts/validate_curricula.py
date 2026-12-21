@@ -49,10 +49,41 @@ def semantic_errors(data: Json, metadata: Json) -> list[str]:
         parent = topic["parent_id"]
         if parent and (parent not in topics or topics[parent]["core"] != topic["core"]):
             errors.append(f"Invalid topic parent/core: {topic['id']}")
+        tier_values: dict[str, set[str]] = {"cs_core": set(), "ka_core": set()}
+        mixed = False
         for evidence in topic["skill_evidence"]:
             group = groups.get(evidence["hours_group_id"])
             if group is None or topic["id"] not in group["topic_ids"]:
                 errors.append(f"Invalid skill evidence hour group: {topic['id']}")
+            if evidence.get("table_core") == "cs_ka_core":
+                mixed = True
+                scoped = evidence.get("skill_levels_by_core")
+                if not isinstance(scoped, dict) or set(scoped) != set(tier_values):
+                    errors.append(f"Missing mixed-tier skill evidence: {topic['id']}")
+                    continue
+                for designation, levels in tier_values.items():
+                    levels.update(scoped[designation])
+                if set(evidence["skill_levels"]) != set(scoped.get(topic["core"], [])):
+                    errors.append(
+                        f"Mixed-tier skill evidence is conflated: {topic['id']}"
+                    )
+        if mixed:
+            scoped = topic.get("skill_levels_by_core", {})
+            if set(scoped) != set(tier_values) or any(
+                set(scoped[key]) != levels for key, levels in tier_values.items()
+            ):
+                errors.append(
+                    f"Mixed-tier topic skill evidence mismatch: {topic['id']}"
+                )
+            canonical = {
+                skill
+                for evidence in topic["skill_evidence"]
+                for skill in evidence["skill_levels"]
+            }
+            if set(topic["skill_levels"]) != canonical:
+                errors.append(
+                    f"Topic skill levels must match its source evidence: {topic['id']}"
+                )
     rows = {row["id"]: row for row in data.get("core_topic_rows", [])}
     if len(rows) != len(data.get("core_topic_rows", [])):
         errors.append("Duplicate detailed table row IDs")
