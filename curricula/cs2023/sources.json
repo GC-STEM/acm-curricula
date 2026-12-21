@@ -1,1 +1,21 @@
-{}
+{
+  "curriculum_id": "cs2023",
+  "sources": [
+    {
+      "id": "cs2023-html",
+      "url": "https://csed.acm.org/wp-content/uploads/2025/11/CS2023-Report.htm",
+      "format": "text/html",
+      "filename": "CS2023-Report.htm",
+      "acquisition": "local_file",
+      "acquired_date": "2026-12-21",
+      "processed_at": "2026-12-21T14:56:22.275195+00:00",
+      "sha256": "8fc7212255af71eb4458122ccb8a93052601e6a2fff59d7c2f4e2db18081b72e",
+      "size_bytes": 7420138
+    },
+    {
+      "id": "cs2023-publication",
+      "url": "https://doi.org/10.1145/3664191",
+      "format": "publication"
+    }
+  ]
+}

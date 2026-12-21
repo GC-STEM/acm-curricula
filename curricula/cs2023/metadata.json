@@ -1,1 +1,253 @@
-{}
+{
+  "schema_version": "1.0.0",
+  "curriculum_id": "cs2023",
+  "knowledge_areas": [
+    {
+      "id": "AI",
+      "title": "Artificial Intelligence",
+      "knowledge_unit_count": 12,
+      "cs_core_hours": 12,
+      "ka_core_hours": 18,
+      "ka_core_raw": "18",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87255,
+        "anchor": null
+      },
+      "inventory_status": "draft"
+    },
+    {
+      "id": "AL",
+      "title": "Algorithmic Foundations",
+      "knowledge_unit_count": 5,
+      "cs_core_hours": 32,
+      "ka_core_hours": 32,
+      "ka_core_raw": "32",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87292,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "AR",
+      "title": "Architecture and Organization",
+      "knowledge_unit_count": 11,
+      "cs_core_hours": 9,
+      "ka_core_hours": 16,
+      "ka_core_raw": "16",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87329,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "DM",
+      "title": "Data Management",
+      "knowledge_unit_count": 13,
+      "cs_core_hours": 10,
+      "ka_core_hours": 26,
+      "ka_core_raw": "26",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87366,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "FPL",
+      "title": "Foundations of Programming Languages",
+      "knowledge_unit_count": 22,
+      "cs_core_hours": 21,
+      "ka_core_hours": 19,
+      "ka_core_raw": "19",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87403,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "GIT",
+      "title": "Graphics and Interactive Techniques",
+      "knowledge_unit_count": 12,
+      "cs_core_hours": 4,
+      "ka_core_hours": 70,
+      "ka_core_raw": "70",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87440,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "HCI",
+      "title": "Human-Computer Interaction",
+      "knowledge_unit_count": 6,
+      "cs_core_hours": 8,
+      "ka_core_hours": 16,
+      "ka_core_raw": "16",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87477,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "MSF",
+      "title": "Mathematical and Statistical Foundations",
+      "knowledge_unit_count": 5,
+      "cs_core_hours": 55,
+      "ka_core_hours": 145,
+      "ka_core_raw": "145",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87514,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "NC",
+      "title": "Networking and Communication",
+      "knowledge_unit_count": 8,
+      "cs_core_hours": 7,
+      "ka_core_hours": 24,
+      "ka_core_raw": "24",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87551,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "OS",
+      "title": "Operating Systems",
+      "knowledge_unit_count": 14,
+      "cs_core_hours": 8,
+      "ka_core_hours": 13,
+      "ka_core_raw": "13",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87588,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "PDC",
+      "title": "Parallel and Distributed Computing",
+      "knowledge_unit_count": 5,
+      "cs_core_hours": 9,
+      "ka_core_hours": 26,
+      "ka_core_raw": "26",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87625,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "SDF",
+      "title": "Software Development Fundamentals",
+      "knowledge_unit_count": 5,
+      "cs_core_hours": 43,
+      "ka_core_hours": null,
+      "ka_core_raw": "",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87662,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "SE",
+      "title": "Software Engineering",
+      "knowledge_unit_count": 9,
+      "cs_core_hours": 6,
+      "ka_core_hours": 21,
+      "ka_core_raw": "21",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87699,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "SEC",
+      "title": "Security",
+      "knowledge_unit_count": 7,
+      "cs_core_hours": 6,
+      "ka_core_hours": 35,
+      "ka_core_raw": "35",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87736,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "SEP",
+      "title": "Society, Ethics, and the Profession",
+      "knowledge_unit_count": 11,
+      "cs_core_hours": 18,
+      "ka_core_hours": 14,
+      "ka_core_raw": "14",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87772,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "SF",
+      "title": "Systems Fundamentals",
+      "knowledge_unit_count": 9,
+      "cs_core_hours": 18,
+      "ka_core_hours": 8,
+      "ka_core_raw": "8",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87809,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    },
+    {
+      "id": "SPD",
+      "title": "Specialized Platform Development",
+      "knowledge_unit_count": 8,
+      "cs_core_hours": 4,
+      "ka_core_hours": null,
+      "ka_core_raw": "",
+      "location": {
+        "source_id": "cs2023-html",
+        "line": 87846,
+        "anchor": null
+      },
+      "inventory_status": "not_collected"
+    }
+  ],
+  "title": "Computer Science Curricula 2023",
+  "edition": "CS2023",
+  "doi": "10.1145/3664191",
+  "publishers": [
+    "ACM",
+    "IEEE Computer Society",
+    "AAAI"
+  ],
+  "sources_path": "sources.json"
+}

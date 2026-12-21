@@ -1,0 +1,184 @@
+{
+  "files": [
+    {
+      "path": ".optional/cs2023-ai/catalog/catalog.json",
+      "package_sha256": "7bfe70b529360d1938bc2de2437b41325194612972a513af4f7dbda2a83d21ac",
+      "baseline_sha256": null
+    },
+    {
+      "path": ".optional/cs2023-ai/curricula/cs2023/knowledge-areas/ai/ai.json",
+      "package_sha256": "2c4dd753ffa75e66895a28d5ed55cdeca148fb0649c2e3ad9e6e53761eae620b",
+      "baseline_sha256": null
+    },
+    {
+      "path": ".optional/cs2023-ai/curricula/cs2023/knowledge-areas/ai/review.json",
+      "package_sha256": "4183a804f28e0d24d1c221e59d5ba2dc818b2fb56225fb981316f22eb3f89b94",
+      "baseline_sha256": null
+    },
+    {
+      "path": ".optional/cs2023-ai/curricula/cs2023/metadata.json",
+      "package_sha256": "834a648f5f4fde4b2040bc6831cde6c00fa8dc5aaa6659eb77e49e3939ce4849",
+      "baseline_sha256": null
+    },
+    {
+      "path": ".optional/cs2023-ai/curricula/cs2023/sources.json",
+      "package_sha256": "146047d67ae7ff25471d849e8376c62f8a2fc315baa505fe555a18c8683feaf6",
+      "baseline_sha256": null
+    },
+    {
+      "path": ".optional/cs2023-ai/exports/learning-outcomes.csv",
+      "package_sha256": "8166e35fa1de3abc728d9f2e7a7d3cfe8fe276e1cb6d076c94ebf429c35caec6",
+      "baseline_sha256": null
+    },
+    {
+      "path": ".optional/cs2023-ai/exports/review-queue.csv",
+      "package_sha256": "5aa9d27f4b58e18007e91ecf136ffb9101ed0ce91ecb7fe2335acfc3d28a21c9",
+      "baseline_sha256": null
+    },
+    {
+      "path": ".optional/cs2023-ai/exports/topics.csv",
+      "package_sha256": "c42b74646bbf29d6de68379f19ba00a228c6874b952f78bd5de5b6e03985aeac",
+      "baseline_sha256": null
+    },
+    {
+      "path": "AGENTS.md",
+      "package_sha256": "083270fe0259522397a79070aec995de959c89e09c5e36a3a7519be172962167",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "catalog/catalog.json",
+      "package_sha256": "7bfe70b529360d1938bc2de2437b41325194612972a513af4f7dbda2a83d21ac",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "catalog/schema.json",
+      "package_sha256": "5062d161d78f4d28636b726317b4a70c11122e6c4e911e9a1d34709786952661",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "curricula/cs2023/cs2023.bib",
+      "package_sha256": "e546440ed6d1967558ab4498992fe6e18f63f817305ae454cab0115235bc908d",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "curricula/cs2023/knowledge-areas/ai/collection-notes.md",
+      "package_sha256": "ff113bdd2a8d01513a3c5a1f4f84743ef1359834eb26c22860c711e73f85ea66",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "curricula/cs2023/knowledge-areas/ai/decisions.json",
+      "package_sha256": "94e15083062911156ab63a46a8d37550ffc09bcfcdb05ccc34a0b9975d3b6ad4",
+      "baseline_sha256": null
+    },
+    {
+      "path": "curricula/cs2023/metadata.json",
+      "package_sha256": "834a648f5f4fde4b2040bc6831cde6c00fa8dc5aaa6659eb77e49e3939ce4849",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "curricula/cs2023/sources.json",
+      "package_sha256": "146047d67ae7ff25471d849e8376c62f8a2fc315baa505fe555a18c8683feaf6",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "docs/collection-guide.md",
+      "package_sha256": "b86919b7e40cf94fd05ad1eb001f7edade7428fab137cf2b5e15c86fb5259020",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/data-architecture.md",
+      "package_sha256": "8a72dd29340dfd668280582e549963a3d7b35eb1c61feff14e2c5d8dbd2f3c69",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/mapping-methodology.md",
+      "package_sha256": "8cff3784e536c4cac4e4e05a2b714c21acf68e1963f7cb81ca7fd26b271f5945",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/metadata-scheme.md",
+      "package_sha256": "5313c4a2a354025b3fd32291f9883c9cc911a4b0be82befd9b125c51cb5bab1f",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/version-management.md",
+      "package_sha256": "d5e03fdebbd105ced401073fc712aa45bea31b190d53848db9508ff231e4a0be",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "README.md",
+      "package_sha256": "1a1e42d53a4fed3640751e8e04200103191a4a47ebaa1334591c6fd0e80b5197",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "requirements-dev.txt",
+      "package_sha256": "15f4ca15d467c2c65a341c077635296046577a22cf2cb8f1b0ee07bd06ee7c7b",
+      "baseline_sha256": null
+    },
+    {
+      "path": "schemas/common.schema.json",
+      "package_sha256": "95aa36cb411308c716f165d4e59da7f49cb926d054abebc727f3c0ca5f9b8b88",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "schemas/cs2023.schema.json",
+      "package_sha256": "0c77c5971d6e69a828858b8e82f4eee5bd82dd566af518fb567441f49feeae42",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "schemas/decisions.schema.json",
+      "package_sha256": "0cb08f22df55c1cc34fe9d23bfd907c813662ca0684d40fcbdfb513fc8171b24",
+      "baseline_sha256": null
+    },
+    {
+      "path": "schemas/metadata.schema.json",
+      "package_sha256": "4813ac2cf7625a3e49945fd21d2a74c5dd10d15a92a18fa80471dbe8ac1a278d",
+      "baseline_sha256": null
+    },
+    {
+      "path": "schemas/provenance.schema.json",
+      "package_sha256": "d884de5cd318ce08064f4359b31fe35ee3d4504d7c1ec3bce03d2ad3281b86fd",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "schemas/resource-reference.schema.json",
+      "package_sha256": "6f1218545fc1cb239c54e3ad55b5809ea7d9dfb63c220ff58d643c0281bb55a8",
+      "baseline_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "schemas/review.schema.json",
+      "package_sha256": "8c130104a12eb45e23d36ae4f58346a6a988033ee7241cc83dc5805a34272b11",
+      "baseline_sha256": null
+    },
+    {
+      "path": "schemas/sources.schema.json",
+      "package_sha256": "d01bfab28588dd63f6ac753e5fe347f0bf595425c51a47f11ccbddb38fe5b617",
+      "baseline_sha256": null
+    },
+    {
+      "path": "scripts/collect_curricula.py",
+      "package_sha256": "10f2b0e9521e883be7636c1d56ce5c218bf0b1d269abb3d6d286556e90bb798b",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/export_curricula.py",
+      "package_sha256": "87acb4b0ee889081f7820dfd4673b799a3e7b3992e4de924e058b607cdcd4da1",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/parsers/cs2023.py",
+      "package_sha256": "e956cf73897ef2e687c6693321caea1c1d7eeec473f5432bdf4ec28baff6b37f",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "scripts/validate_curricula.py",
+      "package_sha256": "16a016cf7ce8ee6580c29e698f3d1d19445d27e7eca731a528e8874cf7f390b2",
+      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/test_cs2023.py",
+      "package_sha256": "81639e787e86b2b21ba9de359a98408ffff3b896b66b1524c4a0e39f219287a5",
+      "baseline_sha256": null
+    }
+  ]
+}

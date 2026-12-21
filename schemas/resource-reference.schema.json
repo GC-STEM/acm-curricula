@@ -1,1 +1,55 @@
-{}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "resource-reference.schema",
+  "type": "object",
+  "properties": {
+    "type": {
+      "const": "shared_core_hours"
+    },
+    "from_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "to_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hours": {
+      "type": "number",
+      "minimum": 0
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "anchor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "line",
+        "anchor"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "type",
+    "from_id",
+    "to_id",
+    "hours",
+    "location"
+  ],
+  "additionalProperties": false
+}

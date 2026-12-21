@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "metadata.schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "curriculum_id": {
+      "const": "cs2023"
+    },
+    "knowledge_areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "knowledge_unit_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cs_core_hours": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ka_core_hours": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "ka_core_raw": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "source_id",
+              "line",
+              "anchor"
+            ],
+            "additionalProperties": false
+          },
+          "inventory_status": {
+            "enum": [
+              "not_collected",
+              "draft",
+              "reviewed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "knowledge_unit_count",
+          "cs_core_hours",
+          "ka_core_hours",
+          "ka_core_raw",
+          "location",
+          "inventory_status"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 17,
+      "maxItems": 17
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "edition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "doi": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publishers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sources_path": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "curriculum_id",
+    "knowledge_areas",
+    "title",
+    "edition",
+    "doi",
+    "publishers",
+    "sources_path"
+  ],
+  "additionalProperties": false
+}

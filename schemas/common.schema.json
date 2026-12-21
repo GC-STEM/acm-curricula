@@ -1,1 +1,33 @@
-{}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "common.schema",
+  "$defs": {
+    "nonempty_string": {
+      "type": "string",
+      "minLength": 1
+    },
+    "core_classification": {
+      "enum": [
+        "cs_core",
+        "ka_core",
+        "non_core",
+        null
+      ]
+    },
+    "skill_level": {
+      "enum": [
+        "Explain",
+        "Apply",
+        "Evaluate",
+        "Develop"
+      ]
+    },
+    "inventory_status": {
+      "enum": [
+        "not_collected",
+        "draft",
+        "reviewed"
+      ]
+    }
+  }
+}

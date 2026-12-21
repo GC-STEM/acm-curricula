@@ -1,1 +1,751 @@
-{}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "cs2023.schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "curriculum_id": {
+      "const": "cs2023"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "anchor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "line",
+        "anchor"
+      ],
+      "additionalProperties": false
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "inventory_status": {
+      "enum": [
+        "not_collected",
+        "draft",
+        "reviewed"
+      ]
+    },
+    "knowledge_units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "source_id",
+              "line",
+              "anchor"
+            ],
+            "additionalProperties": false
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "number": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "anchor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source_id",
+                    "line",
+                    "anchor"
+                  ],
+                  "additionalProperties": false
+                },
+                "core": {
+                  "enum": [
+                    "cs_core",
+                    "ka_core",
+                    "non_core",
+                    null
+                  ]
+                },
+                "parent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "skill_levels": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "Explain",
+                      "Apply",
+                      "Evaluate",
+                      "Develop"
+                    ]
+                  }
+                },
+                "skill_evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "location": {
+                        "type": "object",
+                        "properties": {
+                          "source_id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "line": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "anchor": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "source_id",
+                          "line",
+                          "anchor"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "skill_levels": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "Explain",
+                            "Apply",
+                            "Evaluate",
+                            "Develop"
+                          ]
+                        }
+                      },
+                      "hours_group_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "table_text": {
+                        "type": "string"
+                      },
+                      "scope": {
+                        "const": "table_row"
+                      }
+                    },
+                    "required": [
+                      "location",
+                      "skill_levels",
+                      "hours_group_id",
+                      "table_text",
+                      "scope"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "cross_references": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "text",
+                "location",
+                "core",
+                "parent_id",
+                "skill_levels",
+                "skill_evidence",
+                "cross_references"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "learning_outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "number": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "anchor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source_id",
+                    "line",
+                    "anchor"
+                  ],
+                  "additionalProperties": false
+                },
+                "core": {
+                  "enum": [
+                    "cs_core",
+                    "ka_core",
+                    "non_core",
+                    null
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "text",
+                "location",
+                "core"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "anchor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source_id",
+                    "line",
+                    "anchor"
+                  ],
+                  "additionalProperties": false
+                },
+                "section": {
+                  "enum": [
+                    "topic",
+                    "outcome"
+                  ]
+                }
+              },
+              "required": [
+                "text",
+                "location",
+                "section"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "core_hours": {
+            "type": "object",
+            "properties": {
+              "cs_core_raw": {
+                "type": "string"
+              },
+              "ka_core_raw": {
+                "type": "string"
+              },
+              "allocated_cs_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "shared_cs_core": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ka_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "hours": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "ka_id",
+                    "hours"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gross_cs_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "ka_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "location": {
+                "type": "object",
+                "properties": {
+                  "source_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "anchor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source_id",
+                  "line",
+                  "anchor"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "cs_core_raw",
+              "ka_core_raw",
+              "allocated_cs_core",
+              "shared_cs_core",
+              "gross_cs_core",
+              "ka_core",
+              "location"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "location",
+          "topics",
+          "learning_outcomes",
+          "notes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "hour_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ku_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "shared_with": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "core": {
+            "enum": [
+              "cs_core",
+              "ka_core",
+              "non_core",
+              null
+            ]
+          },
+          "hours_raw": {
+            "type": "string"
+          },
+          "hours": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "topic_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "source_id",
+              "line",
+              "anchor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "ku_ids",
+          "shared_with",
+          "core",
+          "hours_raw",
+          "hours",
+          "topic_ids",
+          "location"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "core_hours": {
+      "type": "object",
+      "properties": {
+        "cs_core_raw": {
+          "type": "string"
+        },
+        "ka_core_raw": {
+          "type": "string"
+        },
+        "allocated_cs_core": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "shared_cs_core": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ka_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hours": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ka_id",
+              "hours"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "gross_cs_core": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "ka_core": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "line": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "anchor": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "source_id",
+            "line",
+            "anchor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cs_core_raw",
+        "ka_core_raw",
+        "allocated_cs_core",
+        "shared_cs_core",
+        "gross_cs_core",
+        "ka_core",
+        "location"
+      ],
+      "additionalProperties": false
+    },
+    "dispositions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "source_id",
+              "line",
+              "anchor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "location"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "shared_core_hours"
+          },
+          "from_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "source_id",
+              "line",
+              "anchor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "from_id",
+          "to_id",
+          "hours",
+          "location"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "curriculum_id",
+    "id",
+    "title",
+    "location",
+    "source_sha256",
+    "inventory_status",
+    "knowledge_units",
+    "hour_groups",
+    "core_hours",
+    "dispositions",
+    "relationships"
+  ],
+  "additionalProperties": false
+}

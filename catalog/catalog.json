@@ -1,1 +1,11 @@
-{}
+{
+  "schema_version": "1.0.0",
+  "curricula": [
+    {
+      "id": "cs2023",
+      "title": "Computer Science Curricula 2023",
+      "metadata_path": "curricula/cs2023/metadata.json",
+      "status": "draft"
+    }
+  ]
+}

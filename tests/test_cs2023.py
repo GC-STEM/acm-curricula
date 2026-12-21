@@ -1,0 +1,103 @@
+"""Regression tests for the Word HTML parser and manual adjudication."""
+
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from collect_curricula import apply_decisions, apply_patch
+from parsers.cs2023 import expand_rows, parse_catalog, parse_ka, parse_unit, read_html
+from validate_curricula import semantic_errors
+
+
+class ParserTests(unittest.TestCase):
+    def test_word_numbering_and_outcomes(self) -> None:
+        html = b"""<html><body><h3><a name="ku"></a>AI-Test: Synthetic example</h3>
+        <p>CS Core:</p><p style="mso-list:l2 level1 lfo1"><![if !supportLists]><span>1. </span><![endif]>A topic</p>
+        <p style="mso-list:l2 level2 lfo1">a. Subtopic</p><p>Non-core:</p>
+        <p style="mso-list:l2 level1 lfo1">2. Optional topic</p><p>Illustrative Learning Outcomes:</p>
+        <p style="mso-list:l3 level1 lfo1">1. Explain the topic.</p></body></html>"""
+        doc = read_html(html)
+        issues = []
+        result = parse_unit(doc.blocks[0], doc.blocks[1:], issues)
+        self.assertEqual(
+            [t["id"] for t in result["topics"]],
+            ["AI-Test:1", "AI-Test:1.a", "AI-Test:2"],
+        )
+        self.assertEqual(result["topics"][1]["parent_id"], "AI-Test:1")
+        self.assertEqual(result["topics"][2]["core"], "non_core")
+        self.assertEqual(result["learning_outcomes"][0]["id"], "AI-Test:LO:1")
+        self.assertEqual(issues, [])
+
+    def test_rowspan(self) -> None:
+        doc = read_html(
+            b'<html><body><table><tr><td rowspan="2">3</td><td>A</td></tr><tr><td>B</td></tr></table></body></html>'
+        )
+        rows = expand_rows(doc.tables[0])
+        self.assertIs(rows[0][0], rows[1][0])
+        self.assertEqual(rows[1][1].text, "B")
+
+    def test_guarded_patch(self) -> None:
+        target = {"items": [{"value": None}]}
+        apply_patch(
+            target,
+            {"op": "replace", "path": "/items/0/value", "expected": None, "value": 1},
+        )
+        self.assertEqual(target["items"][0]["value"], 1)
+        with self.assertRaises(ValueError):
+            apply_patch(
+                target,
+                {
+                    "op": "replace",
+                    "path": "/items/0/value",
+                    "expected": None,
+                    "value": 2,
+                },
+            )
+
+    def test_decision_fingerprint(self) -> None:
+        with self.assertRaises(ValueError):
+            apply_decisions(
+                {}, [], {"source_sha256": "a", "decisions": [{"id": "D1"}]}, "b"
+            )
+
+    def test_accept_decision(self) -> None:
+        issues = [{"id": "test", "status": "open"}]
+        decision = {
+            "id": "D1",
+            "reviewer": "Reviewer",
+            "date": "2026-01-01",
+            "rationale": "Source is blank",
+            "source_locator": "test fixture",
+            "issue_ids": ["test"],
+            "action": "accept_source",
+            "patches": [],
+        }
+        apply_decisions(
+            {}, issues, {"source_sha256": "a", "decisions": [decision]}, "a"
+        )
+        self.assertEqual(issues[0]["status"], "resolved")
+
+    @unittest.skipUnless(
+        os.getenv("CS2023_HTML"), "Set CS2023_HTML to test against the official source"
+    )
+    def test_actual_report(self) -> None:
+        doc = read_html(Path(os.environ["CS2023_HTML"]).read_bytes())
+        metadata = parse_catalog(doc)
+        result, issues = parse_ka(doc, "AI")
+        self.assertEqual(len(metadata["knowledge_areas"]), 17)
+        self.assertEqual(len(result["knowledge_units"]), 12)
+        self.assertEqual(len(result["dispositions"]), 4)
+        self.assertEqual(sum(len(u["topics"]) for u in result["knowledge_units"]), 418)
+        self.assertEqual(
+            sum(len(u["learning_outcomes"]) for u in result["knowledge_units"]), 99
+        )
+        self.assertEqual(semantic_errors(result, metadata), [])
+        self.assertTrue(any(i["code"] == "ambiguous-skill-row" for i in issues))
+
+
+if __name__ == "__main__":
+    unittest.main()

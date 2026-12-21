@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sources.schema",
+  "type": "object",
+  "properties": {
+    "curriculum_id": {
+      "const": "cs2023"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "const": "cs2023-html"
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format": {
+                "const": "text/html"
+              },
+              "filename": {
+                "type": "string",
+                "minLength": 1
+              },
+              "acquisition": {
+                "enum": [
+                  "local_file",
+                  "live_download"
+                ]
+              },
+              "acquired_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "processed_at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "url",
+              "format",
+              "filename",
+              "acquisition",
+              "acquired_date",
+              "processed_at",
+              "sha256",
+              "size_bytes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "const": "cs2023-publication"
+              },
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format": {
+                "const": "publication"
+              }
+            },
+            "required": [
+              "id",
+              "url",
+              "format"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "curriculum_id",
+    "sources"
+  ],
+  "additionalProperties": false
+}
