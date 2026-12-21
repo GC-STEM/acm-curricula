@@ -1,5 +1,82 @@
 {
   "schema_version": "1.0.0",
-  "source_sha256": null,
-  "decisions": []
+  "source_sha256": "8fc7212255af71eb4458122ccb8a93052601e6a2fff59d7c2f4e2db18081b72e",
+  "decisions": [
+    {
+      "id": "AI-2026-12-21-01",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Retain the Body of Knowledge as canonical topic wording and preserve the corresponding detailed core-topic table wording and skill evidence separately. Manual comparison confirmed 19 omitted cross-KA references already captured from the Body of Knowledge, and 12 editorial differences that do not change the topic meaning. These discrepancies do not warrant a source-data patch.",
+      "source_locator": "cs2023-html: AI Body of Knowledge and Section 3 Table of Core Topics; exact issue locators are listed in issue_ids.",
+      "issue_ids": [
+        "topic-wording-difference:AI-Introduction:3.d:139291",
+        "topic-wording-difference:AI-Introduction:4.b:139324",
+        "topic-wording-difference:AI-Introduction:4.d:139330",
+        "topic-wording-difference:AI-Introduction:6:139376",
+        "topic-wording-difference:AI-Search:2:139516",
+        "topic-wording-difference:AI-Search:3:139547",
+        "topic-wording-difference:AI-KRR:1.c:139686",
+        "topic-wording-difference:AI-KRR:2:139690",
+        "topic-wording-difference:AI-ML:2.a:139848",
+        "topic-wording-difference:AI-ML:3.a:139886",
+        "topic-wording-difference:AI-ML:4:139891",
+        "topic-wording-difference:AI-ML:8.b:139987",
+        "topic-wording-difference:AI-ML:9:140006",
+        "topic-wording-difference:AI-ML:16.a:140156",
+        "topic-wording-difference:AI-ML:16.b:140160",
+        "topic-wording-difference:AI-ML:16.c:140163",
+        "topic-wording-difference:AI-SEP:1:140195",
+        "topic-wording-difference:AI-SEP:2.a:140235",
+        "topic-wording-difference:AI-SEP:2.b:140240",
+        "topic-wording-difference:AI-SEP:3.a:140248",
+        "topic-wording-difference:AI-SEP:3.b:140251",
+        "topic-wording-difference:AI-SEP:3.c:140254",
+        "topic-wording-difference:AI-SEP:3.d:140257",
+        "topic-wording-difference:AI-SEP:3.e:140260",
+        "topic-wording-difference:AI-SEP:3.f:140264",
+        "topic-wording-difference:AI-SEP:6.a:140358",
+        "topic-wording-difference:AI-SEP:6.b:140361",
+        "topic-wording-difference:AI-SEP:6.c:140364",
+        "topic-wording-difference:AI-SEP:6.d:140367",
+        "topic-wording-difference:AI-SEP:6.e:140370",
+        "topic-wording-difference:AI-SEP:6.f:140374"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "AI-2026-12-21-02",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Retain the Body of Knowledge's inclusion of security in AI-Introduction topic 9, despite its omission in the corresponding detailed table row. Preserve the table wording and skill evidence independently; the row-level recommendations do not establish a distinct security-specific skill level. Do not alter either source representation.",
+      "source_locator": "cs2023-html: AI-Introduction topic 9, Body of Knowledge and Section 3 Table of Core Topics, line 139406.",
+      "issue_ids": [
+        "topic-wording-difference:AI-Introduction:9:139406"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "AI-2026-12-21-03",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "The source skill-level cell covering AI-ML CS Core topics 1 and 2 and their subtopics is blank. The original published PDF independently confirms the omission; the following row specifies Apply, not applicable by inheritance to the preceding row. Preserve CS Core classifications, source topic evidence, and the shared instructional-hour allocation. Leave the ten source skill-level lists unspecified; do not infer or assign a source-recommended level from illustrative learning outcomes. Any future locally inferred level must be recorded independently as an institutional mapping assertion (skill_attainment with evidence and rationale), not in source skill_levels. Resolution documents a source omission rather than supplying a missing value.",
+      "source_locator": "cs2023-html: Body of Knowledge lines 89036-89080 and Section 3 core-topic table row line 139803; cs2023-publication: printed page 363, https://ieeecs-media.computer.org/media/education/reports/CS2023.pdf#page=363 (blank Skill Level cell).",
+      "issue_ids": [
+        "ambiguous-skill-row:AI-ML:139803",
+        "missing-skill:AI-ML:1:89036",
+        "missing-skill:AI-ML:1.a:89041",
+        "missing-skill:AI-ML:1.a.i:89045",
+        "missing-skill:AI-ML:1.a.ii:89051",
+        "missing-skill:AI-ML:1.b:89057",
+        "missing-skill:AI-ML:1.c:89061",
+        "missing-skill:AI-ML:1.c.i:89065",
+        "missing-skill:AI-ML:2:89071",
+        "missing-skill:AI-ML:2.a:89075",
+        "missing-skill:AI-ML:2.b:89080"
+      ],
+      "action": "accept_source",
+      "patches": []
+    }
+  ]
 }
