@@ -71,6 +71,7 @@ References to third-party products, services, trademarks, and organizations are 
 ## References
 
 - [ACM Curricula Recommendations](https://www.acm.org/education/curricula-recommendations)
+- [Computer Science Curricula 2023](https://csed.acm.org/wp-content/uploads/2025/11/CS2023-Report.htm)
 - [Southern New Hampshire University](https://www.snhu.edu/)
 - [GC-STEM Contribution Guidelines](https://github.com/GC-STEM/.github/blob/main/CONTRIBUTING.md)
 
