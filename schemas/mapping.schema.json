@@ -14,6 +14,31 @@
       "type": "string",
       "minLength": 1
     },
+    "external_entities": {
+      "description": "Optional declared external scope, including entities with no assertions.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "$ref": "#/properties/assertions/items/properties/external_reference"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parent_entity_id": {
+            "type": ["string", "null"],
+            "minLength": 1
+          },
+          "identifier_origin": {
+            "enum": ["source", "local"]
+          }
+        },
+        "required": ["reference", "text", "parent_entity_id", "identifier_origin"],
+        "additionalProperties": false
+      }
+    },
     "assertions": {
       "type": "array",
       "items": {

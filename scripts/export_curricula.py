@@ -4,13 +4,77 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from parsers.cs2023 import ID, read_html
+from validate_mappings import load_index
+
 ROOT = Path(__file__).resolve().parents[1]
 Json = dict[str, Any]
+
+
+def source_ku_ids(source: Path, expected_sha256: str) -> set[str]:
+    """Verify the exact report and extract KU heading IDs without collecting KAs."""
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise ValueError("Source fingerprint differs from collected snapshot")
+    headings = [
+        match.group(1)
+        for block in read_html(raw).blocks
+        if block.tag == "h3" and (match := ID.fullmatch(block.text))
+    ]
+    if len(headings) != len(set(headings)):
+        raise ValueError("Duplicate source KU headings")
+    return set(headings)
+
+
+def qualify_relationships(
+    relationships: list[Json],
+    index: dict[str, Json],
+    ka_ids: set[str],
+    source_kus: set[str] | None,
+) -> None:
+    """Distinguish valid uncollected targets from unverified or invalid targets."""
+    for relation in relationships:
+        source = f"cs2023:{relation['from_id']}"
+        target = f"cs2023:{relation['to_id']}"
+        expected_kind = (
+            "knowledge_area"
+            if relation["type"] == "shared_core_hours"
+            else "knowledge_unit"
+        )
+        expected_from = (
+            "knowledge_unit" if expected_kind == "knowledge_area" else "topic"
+        )
+        if source not in index or index[source]["kind"] != expected_from:
+            raise ValueError(f"Invalid relationship origin: {source}")
+        target_record = index.get(target)
+        if target_record:
+            status = (
+                "collected"
+                if target_record["kind"] == expected_kind
+                else "invalid_target"
+            )
+        elif expected_kind == "knowledge_area":
+            status = (
+                "not_collected" if relation["to_id"] in ka_ids else "invalid_target"
+            )
+        elif source_kus is None:
+            status = "unverified_target"
+        else:
+            status = (
+                "not_collected" if relation["to_id"] in source_kus else "invalid_target"
+            )
+        relation.update(
+            from_qualified_id=source,
+            to_qualified_id=target,
+            target_kind=expected_kind,
+            target_status=status,
+        )
 
 
 def write_csv(path: Path, columns: list[str], rows: list[Json]) -> None:
@@ -37,9 +101,18 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, help="Default: exports directory within staging"
     )
+    parser.add_argument(
+        "--source",
+        type=Path,
+        help="Exact HTML source for verifying uncollected KU targets",
+    )
     args = parser.parse_args()
     edition = args.input / "curricula" / "cs2023"
     metadata = json.loads((edition / "metadata.json").read_text(encoding="utf-8-sig"))
+    sources = json.loads((edition / "sources.json").read_text(encoding="utf-8-sig"))
+    sha = next(s["sha256"] for s in sources["sources"] if s["id"] == "cs2023-html")
+    target_index = load_index(args.input)
+    source_kus = source_ku_ids(args.source, sha) if args.source else None
     out = args.output or args.input / "exports"
     topics: list[Json] = []
     outcomes: list[Json] = []
@@ -200,6 +273,93 @@ def main() -> None:
         "source_sha256",
         "inventory_status",
     ]
+    if {row["qualified_id"] for row in index} != set(target_index):
+        raise ValueError("Export identifiers differ from canonical mapping index")
+    ka_ids = {ka["id"] for ka in metadata["knowledge_areas"]}
+    qualify_relationships(relationships, target_index, ka_ids, source_kus)
+    if any(r["target_status"] == "invalid_target" for r in relationships):
+        raise ValueError("Invalid relationship targets; inspect canonical snapshot")
+    if source_kus is not None:
+        collected_kus = {
+            key.removeprefix("cs2023:")
+            for key, row in target_index.items()
+            if row["kind"] == "knowledge_unit"
+        }
+        collected_ka_ids = {
+            ka["id"]
+            for ka in metadata["knowledge_areas"]
+            if ka["inventory_status"] != "not_collected"
+        }
+        expected_collected = {
+            ku for ku in source_kus if ku.split("-", 1)[0] in collected_ka_ids
+        }
+        if collected_kus != expected_collected:
+            raise ValueError("Collected KU identifiers differ from source headings")
+    heading_counts = Counter(ku.split("-", 1)[0] for ku in source_kus or set())
+    write_csv(
+        out / "mapping-targets.csv",
+        [
+            "qualified_id",
+            "kind",
+            "ka_id",
+            "ku_id",
+            "parent_qualified_id",
+            "core",
+            "text",
+            "source_id",
+            "source_line",
+            "source_anchor",
+            "source_sha256",
+            "status",
+            "source_skill_levels",
+            "source_skill_levels_by_core",
+            "skill_coverage",
+            "skill_evidence_row_ids",
+        ],
+        [
+            {
+                **row,
+                "source_skill_levels": "; ".join(row["source_skill_levels"]),
+                "source_skill_levels_by_core": json.dumps(
+                    row["source_skill_levels_by_core"]
+                ),
+                "skill_evidence_row_ids": "; ".join(row["skill_evidence_row_ids"]),
+            }
+            for row in target_index.values()
+        ],
+    )
+    readiness = {
+        "source_sha256": sha,
+        "source_ku_headings_verified": source_kus is not None,
+        "source_ku_heading_count": len(source_kus) if source_kus is not None else None,
+        "knowledge_areas": [
+            {
+                "id": ka["id"],
+                "status": ka["inventory_status"],
+                "expected_kus": ka["knowledge_unit_count"],
+                "source_ku_heading_count": heading_counts[ka["id"]]
+                if source_kus is not None
+                else None,
+                "source_ku_count_matches_overview": (
+                    heading_counts[ka["id"]] == ka["knowledge_unit_count"]
+                    if source_kus is not None
+                    else None
+                ),
+                "collected_kus": sum(
+                    r["ka_id"] == ka["id"] and r["kind"] == "knowledge_unit"
+                    for r in target_index.values()
+                ),
+            }
+            for ka in metadata["knowledge_areas"]
+        ],
+        "identifier_counts": dict(Counter(r["kind"] for r in target_index.values())),
+        "relationship_counts": dict(Counter(r["target_status"] for r in relationships)),
+        "open_source_review_items": sum(r["status"] == "open" for r in review_rows),
+    }
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "mapping-readiness.json").write_text(
+        json.dumps(readiness, indent=2) + "\n", encoding="utf-8"
+    )
     write_csv(out / "identifier-index.csv", cols, index)
     write_csv(
         out / "knowledge-units.csv",
@@ -254,11 +414,6 @@ def main() -> None:
         ],
         ks,
     )
-    known = {record["id"] for record in index}
-    for relation in relationships:
-        relation["target_status"] = (
-            "collected" if relation["to_id"] in known else "unresolved_or_not_collected"
-        )
     write_csv(
         out / "relationships.csv",
         [
@@ -266,6 +421,9 @@ def main() -> None:
             "type",
             "from_id",
             "to_id",
+            "from_qualified_id",
+            "to_qualified_id",
+            "target_kind",
             "core",
             "hours",
             "target_status",

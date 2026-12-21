@@ -12,7 +12,7 @@ Python 3.12+ is recommended. From the repository root:
 python -m pip install -r requirements-dev.txt
 python scripts/collect_curricula.py --source 'C:\path\CS2023-Report.htm'
 python scripts/validate_curricula.py
-python scripts/export_curricula.py
+python scripts/export_curricula.py --source 'C:\path\CS2023-Report.htm'
 ```
 
 Default output: `.optional/cs2023/`, ignored by Git. The collector supports
@@ -25,6 +25,12 @@ See [collection guide](docs/collection-guide.md) for adjudication; use
 [mapping methodology](docs/mapping-methodology.md) for crosswalk development.
 No extracted report text, institutional course materials, or mappings are
 published automatically.
+
+The mapping-ready exports include `mapping-targets.csv` and
+`mapping-readiness.json`. Validate local mapping assertions with
+`scripts/validate_mappings.py` and generate direct-only private review and
+coverage reports with `scripts/export_mappings.py`. Uncollected KAs and
+unreviewed candidate mappings are not evidence of curriculum gaps.
 
 ## Verification
 
