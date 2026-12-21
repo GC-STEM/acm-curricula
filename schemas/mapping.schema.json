@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Curriculum mapping assertions",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "mapping_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "curriculum_reference": {
+            "type": "object",
+            "properties": {
+              "qualified_id": {
+                "type": "string",
+                "pattern": "^cs2023:[A-Za-z0-9:/.-]+$"
+              },
+              "kind": {
+                "enum": [
+                  "knowledge_area",
+                  "knowledge_unit",
+                  "topic",
+                  "learning_outcome",
+                  "outcome_group"
+                ]
+              },
+              "source_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "qualified_id",
+              "kind",
+              "source_sha256"
+            ],
+            "additionalProperties": false
+          },
+          "external_reference": {
+            "type": "object",
+            "properties": {
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entity_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entity_kind": {
+                "enum": [
+                  "course",
+                  "competency",
+                  "mastery_statement",
+                  "module",
+                  "module_learning_objective",
+                  "assessment",
+                  "zybook",
+                  "chapter",
+                  "section",
+                  "lab",
+                  "other"
+                ]
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "repository_url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "system",
+              "entity_id",
+              "entity_kind",
+              "version",
+              "source_locator",
+              "source_sha256",
+              "repository_url"
+            ],
+            "additionalProperties": false
+          },
+          "relation": {
+            "enum": [
+              "covers",
+              "supports",
+              "assesses",
+              "related",
+              "prerequisite"
+            ]
+          },
+          "coverage": {
+            "enum": [
+              "unknown",
+              "none",
+              "partial",
+              "full"
+            ]
+          },
+          "skill_attainment": {
+            "enum": [
+              "unknown",
+              "explain",
+              "apply",
+              "evaluate",
+              "develop"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "reviewed"
+            ]
+          },
+          "reviewer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "curriculum_reference",
+          "external_reference",
+          "relation",
+          "coverage",
+          "skill_attainment",
+          "evidence",
+          "status",
+          "reviewer",
+          "rationale"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "mapping_id",
+    "description",
+    "assertions"
+  ],
+  "additionalProperties": false
+}

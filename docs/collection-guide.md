@@ -12,11 +12,11 @@ not an inferred publication or revision date.
 ## Initial extraction
 
 ```powershell
-python scripts/collect_curricula.py --source 'C:\path\CS2023-Report.htm' --only ai
+python scripts/collect_curricula.py --source 'C:\path\CS2023-Report.htm' --only ai al msf sep se
 python scripts/export_curricula.py
 ```
 
-Read `.optional/cs2023-ai/exports/review-queue.csv` or the more detailed
+Read `.optional/cs2023/exports/review-queue.csv` or the more detailed
 `curricula/cs2023/knowledge-areas/ai/review.json` inside the staging tree.
 Locate each issue in the exact source using its HTML line number. The CSV
 contains the body and table wording and a JSON Pointer to the draft record
@@ -24,7 +24,7 @@ when available. The source hash pins the queue to the exact saved snapshot.
 
 ## Record a manual decision
 
-The active ledger is `curricula/cs2023/knowledge-areas/ai/decisions.json`.
+Each KA has its own `curricula/cs2023/knowledge-areas/<ka>/decisions.json` ledger.
 Copy the SHA-256 from the review report into `source_sha256` before adding
 entries. Do not edit any generated JSON. Each decision includes:
 
@@ -75,10 +75,25 @@ The resolved issue records identify their decision IDs; unreviewed records
 remain visible. Run export again to refresh the review queue.
 
 ```powershell
-python scripts/collect_curricula.py --source 'C:\path\CS2023-Report.htm' --only ai
+python scripts/collect_curricula.py --source 'C:\path\CS2023-Report.htm' --only ai al msf sep se
 python scripts/validate_curricula.py --require-reviewed
 ```
 
 A nonzero exit from the last command blocks promotion. Even when it passes,
 publication requires separate review of the applicable redistribution terms
 and institutional approval. M1/M2 does not implement automated promotion.
+
+## M3–M6 review notes
+
+Use `exports/review-summary.csv` to prioritize grouped issues, then
+`exports/review-queue.csv` to inspect exact individual IDs. The detailed
+`exports/core-topic-rows.csv` and canonical JSON preserve raw AL compound
+rows and MSF combined ranges. For a multi-issue decision, cite the source
+and list each exact issue ID, without inventing skills or renumbering topics.
+Do not approve discrepancies merely to make the inventory appear complete.
+
+Private reviewer notes or patches containing source text must stay outside
+public Git. For a separate private ledger use `--only <ka> --decisions
+<path>`; otherwise the collector reads the KA ledger scaffold. Existing
+snapshots are retained across subset runs only on the same source hash.
+Review status is independent of structural validation success.

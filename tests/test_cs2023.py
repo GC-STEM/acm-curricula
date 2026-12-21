@@ -9,8 +9,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from collect_curricula import apply_decisions, apply_patch
-from parsers.cs2023 import expand_rows, parse_catalog, parse_ka, parse_unit, read_html
+from parsers.cs2023 import (
+    classification,
+    expand_rows,
+    marker,
+    parse_catalog,
+    parse_ka,
+    parse_unit,
+    read_html,
+)
 from validate_curricula import semantic_errors
+from validate_mappings import mapping_errors
 
 
 class ParserTests(unittest.TestCase):
@@ -81,6 +90,42 @@ class ParserTests(unittest.TestCase):
         )
         self.assertEqual(issues[0]["status"], "resolved")
 
+    def test_annotated_core_classification(self) -> None:
+        self.assertEqual(classification("CS Core: (See also: XX-Example)"), "cs_core")
+
+    def test_visible_list_depth_overrides_word_artifact(self) -> None:
+        doc = read_html(
+            b'<html><body><p style="margin-left:.25in;mso-list:l1 level7 lfo1">1. First</p><p style="margin-left:.5in;mso-list:l2 level1 lfo2">a. Second</p></body></html>'
+        )
+        self.assertEqual(marker(doc.blocks[0]), (1, "1", "First"))
+        self.assertEqual(marker(doc.blocks[1]), (2, "a", "Second"))
+
+    def test_mapping_fingerprint_and_review_gate(self) -> None:
+        index = {
+            "cs2023:AI-Test": {
+                "source_sha256": "a",
+                "kind": "knowledge_unit",
+                "status": "draft",
+            }
+        }
+        record = {
+            "id": "M1",
+            "curriculum_reference": {
+                "qualified_id": "cs2023:AI-Test",
+                "source_sha256": "a",
+                "kind": "knowledge_unit",
+            },
+            "relation": "supports",
+            "coverage": "unknown",
+            "status": "candidate",
+        }
+        self.assertEqual(mapping_errors({"assertions": [record]}, index), [])
+        self.assertTrue(
+            mapping_errors({"assertions": [record]}, index, require_reviewed=True)
+        )
+        record["status"] = "reviewed"
+        self.assertTrue(mapping_errors({"assertions": [record]}, index))
+
     @unittest.skipUnless(
         os.getenv("CS2023_HTML"), "Set CS2023_HTML to test against the official source"
     )
@@ -97,6 +142,50 @@ class ParserTests(unittest.TestCase):
         )
         self.assertEqual(semantic_errors(result, metadata), [])
         self.assertTrue(any(i["code"] == "ambiguous-skill-row" for i in issues))
+
+    @unittest.skipUnless(
+        os.getenv("CS2023_HTML"), "Set CS2023_HTML to test against the official source"
+    )
+    def test_priority_ka_report(self) -> None:
+        doc = read_html(Path(os.environ["CS2023_HTML"]).read_bytes())
+        metadata = parse_catalog(doc)
+        expected = {
+            "AL": (5, 148, 78),
+            "MSF": (5, 37, 180),
+            "SEP": (11, 100, 107),
+            "SE": (9, 232, 97),
+        }
+        for ka, count in expected.items():
+            with self.subTest(ka=ka):
+                data, issues = parse_ka(doc, ka)
+                units = data["knowledge_units"]
+                self.assertEqual(
+                    (
+                        len(units),
+                        sum(len(u["topics"]) for u in units),
+                        sum(len(u["learning_outcomes"]) for u in units),
+                    ),
+                    count,
+                )
+                self.assertEqual(semantic_errors(data, metadata), [])
+                self.assertTrue(data["core_topic_rows"])
+                if ka == "SE":
+                    self.assertEqual(
+                        data["hour_reconciliation"]["ka_core"]["detail_basis"],
+                        "discrepancy",
+                    )
+                    self.assertTrue(
+                        any(i["code"] == "hour-table-reconciliation" for i in issues)
+                    )
+                if ka == "MSF":
+                    self.assertTrue(any(u["id"] == "MSF-Calculus" for u in units))
+                    self.assertTrue(
+                        any(g["core"] == "cs_ka_core" for g in data["hour_groups"])
+                    )
+                if ka == "AL":
+                    self.assertTrue(
+                        any(i["code"] == "compound-skill-row" for i in issues)
+                    )
 
 
 if __name__ == "__main__":

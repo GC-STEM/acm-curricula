@@ -28,7 +28,7 @@
         "line": 87292,
         "anchor": null
       },
-      "inventory_status": "not_collected"
+      "inventory_status": "draft"
     },
     {
       "id": "AR",
@@ -112,7 +112,7 @@
         "line": 87514,
         "anchor": null
       },
-      "inventory_status": "not_collected"
+      "inventory_status": "draft"
     },
     {
       "id": "NC",
@@ -182,7 +182,7 @@
         "line": 87699,
         "anchor": null
       },
-      "inventory_status": "not_collected"
+      "inventory_status": "draft"
     },
     {
       "id": "SEC",
@@ -210,7 +210,7 @@
         "line": 87772,
         "anchor": null
       },
-      "inventory_status": "not_collected"
+      "inventory_status": "draft"
     },
     {
       "id": "SF",

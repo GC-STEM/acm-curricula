@@ -77,6 +77,9 @@ def apply_decisions(
         )
     by_id = {item["id"]: item for item in issues}
     resolved: set[str] = set()
+    decision_ids: set[str] = set()
+    if len(by_id) != len(issues):
+        raise ValueError("Review issue IDs must be unique")
     for decision in entries:
         if not all(
             str(decision.get(field, "")).strip()
@@ -85,6 +88,9 @@ def apply_decisions(
             raise ValueError(
                 "Each decision needs id, reviewer, date, rationale, and source_locator"
             )
+        if decision["id"] in decision_ids:
+            raise ValueError(f"Duplicate decision ID: {decision['id']}")
+        decision_ids.add(decision["id"])
         targets = decision.get("issue_ids", [])
         if not targets or any(
             target not in by_id or target in resolved for target in targets
@@ -109,6 +115,26 @@ def apply_decisions(
     return entries
 
 
+def summarize(ka: str, data: Json, review: Json) -> Json:
+    return {
+        "ka": ka.upper(),
+        "knowledge_units": len(data["knowledge_units"]),
+        "topics": sum(len(u["topics"]) for u in data["knowledge_units"]),
+        "outcome_occurrences": sum(
+            len(u["learning_outcomes"]) for u in data["knowledge_units"]
+        ),
+        "outcome_leaves": sum(
+            r.get("role", "outcome") == "outcome"
+            for u in data["knowledge_units"]
+            for r in u["learning_outcomes"]
+        ),
+        "core_topic_rows": len(data.get("core_topic_rows", [])),
+        "open_review_items": review["open_count"],
+        "semantic_errors": len(review["semantic_errors"]),
+        "status": data["inventory_status"],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -118,13 +144,13 @@ def main() -> int:
     source.add_argument(
         "--live", action="store_true", help="Download the official HTML"
     )
-    parser.add_argument("--output", type=Path, default=ROOT / ".optional" / "cs2023-ai")
+    parser.add_argument("--output", type=Path, default=ROOT / ".optional" / "cs2023")
     parser.add_argument(
         "--only",
         nargs="+",
-        choices=["ai"],
-        default=["ai"],
-        help="M1/M2 currently validates AI only",
+        choices=["ai", "al", "msf", "sep", "se"],
+        default=["ai", "al", "msf", "sep", "se"],
+        help="Target Knowledge Areas (five verified M3 KAs)",
     )
     parser.add_argument(
         "--decisions",
@@ -140,6 +166,12 @@ def main() -> int:
         help="Exit nonzero if any review item remains",
     )
     args = parser.parse_args()
+    if args.decisions and len(args.only) != 1:
+        parser.error(
+            "--decisions is allowed only for a single KA; use per-KA ledgers otherwise"
+        )
+    if len(set(args.only)) != len(args.only):
+        parser.error("Duplicate KAs in --only")
     if args.live:
         with urlopen(
             Request(URL, headers={"User-Agent": "GC-STEM-Curricula-Collector/1.0"}),
@@ -165,28 +197,96 @@ def main() -> int:
             "sources_path": "sources.json",
         }
     )
-    data, issues = parse_ka(doc, "AI")
-    data.update({"schema_version": "1.0.0", "source_sha256": sha})
-    for item in issues:
-        item["status"] = "open"
-    decisions_file = args.decisions
-    if decisions_file is None:
-        decisions_file = (
-            ROOT / "curricula" / "cs2023" / "knowledge-areas" / "ai" / "decisions.json"
-        )
-    decisions = (
-        json.loads(decisions_file.read_text(encoding="utf-8-sig"))
-        if decisions_file.exists()
-        else {"decisions": []}
-    )
-    applied = apply_decisions(data, issues, decisions, sha)
-    errors = semantic_errors(data, metadata)
-    open_count = sum(item["status"] == "open" for item in issues)
-    data["inventory_status"] = "reviewed" if not errors and not open_count else "draft"
-    metadata["knowledge_areas"][0]["inventory_status"] = data["inventory_status"]
     base = args.output.resolve()
     if base == ROOT.resolve():
         raise ValueError("Use a staging output directory, not the repository root")
+    # Incremental runs retain previously collected KAs only when source identity matches.
+    previous_meta = base / "curricula" / "cs2023" / "metadata.json"
+    previous_sources = base / "curricula" / "cs2023" / "sources.json"
+    preserved: list[Json] = []
+    if previous_meta.exists() or previous_sources.exists():
+        if not (previous_meta.exists() and previous_sources.exists()):
+            raise ValueError(
+                "Incomplete existing snapshot; choose a new output directory"
+            )
+        prior_source = json.loads(previous_sources.read_text(encoding="utf-8-sig"))
+        if prior_source["sources"][0]["sha256"] != sha:
+            raise ValueError(
+                "Output already contains another source fingerprint; select a new snapshot directory"
+            )
+        prior_meta = json.loads(previous_meta.read_text(encoding="utf-8-sig"))
+        for previous in prior_meta["knowledge_areas"]:
+            old_ka = previous["id"].lower()
+            if old_ka in args.only or previous["inventory_status"] == "not_collected":
+                continue
+            old_folder = base / "curricula" / "cs2023" / "knowledge-areas" / old_ka
+            old_data = json.loads(
+                (old_folder / f"{old_ka}.json").read_text(encoding="utf-8-sig")
+            )
+            old_review = json.loads(
+                (old_folder / "review.json").read_text(encoding="utf-8-sig")
+            )
+            if old_data["source_sha256"] != sha or old_review["source_sha256"] != sha:
+                raise ValueError(
+                    f"Prior KA {old_ka} has a different source fingerprint"
+                )
+            entry = next(
+                row
+                for row in metadata["knowledge_areas"]
+                if row["id"] == previous["id"]
+            )
+            entry["inventory_status"] = previous["inventory_status"]
+            preserved.append(summarize(old_ka, old_data, old_review))
+    result_rows: list[Json] = preserved
+    for ka in args.only:
+        data, issues = parse_ka(doc, ka.upper())
+        data.update({"schema_version": "1.1.0", "source_sha256": sha})
+        for item in issues:
+            item["status"] = "open"
+        decisions_file = (
+            args.decisions
+            or ROOT / "curricula" / "cs2023" / "knowledge-areas" / ka / "decisions.json"
+        )
+        decisions = (
+            json.loads(decisions_file.read_text(encoding="utf-8-sig"))
+            if decisions_file.exists()
+            else {"decisions": []}
+        )
+        applied = apply_decisions(data, issues, decisions, sha)
+        errors = semantic_errors(data, metadata)
+        open_count = sum(item["status"] == "open" for item in issues)
+        data["inventory_status"] = (
+            "reviewed" if not errors and not open_count else "draft"
+        )
+        entry = next(
+            row for row in metadata["knowledge_areas"] if row["id"] == ka.upper()
+        )
+        entry["inventory_status"] = data["inventory_status"]
+        folder = base / "curricula" / "cs2023" / "knowledge-areas" / ka
+        write_json(folder / f"{ka}.json", data)
+        review = {
+            "source_sha256": sha,
+            "inventory_status": data["inventory_status"],
+            "open_count": open_count,
+            "semantic_errors": errors,
+            "issues": issues,
+            "applied_decisions": applied,
+        }
+        write_json(folder / "review.json", review)
+        summary = summarize(ka, data, review)
+        result_rows.append(summary)
+        print(
+            f"{summary['ka']}: {summary['knowledge_units']} KUs, {summary['topics']} topics, {summary['outcome_occurrences']} LO occurrences, {open_count} open review items; {len(errors)} semantic errors"
+        )
+    write_json(
+        base / "collection-summary.json",
+        {"source_sha256": sha, "knowledge_areas": result_rows},
+    )
+    aggregate_status = (
+        "reviewed"
+        if result_rows and all(row["status"] == "reviewed" for row in result_rows)
+        else "draft"
+    )
     source_manifest = {
         "curriculum_id": "cs2023",
         "sources": [
@@ -217,30 +317,21 @@ def main() -> int:
                     "id": "cs2023",
                     "title": metadata["title"],
                     "metadata_path": "curricula/cs2023/metadata.json",
-                    "status": data["inventory_status"],
+                    "status": aggregate_status,
                 }
             ],
         },
     )
     write_json(base / "curricula" / "cs2023" / "metadata.json", metadata)
     write_json(base / "curricula" / "cs2023" / "sources.json", source_manifest)
-    folder = base / "curricula" / "cs2023" / "knowledge-areas" / "ai"
-    write_json(folder / "ai.json", data)
-    review = {
-        "source_sha256": sha,
-        "inventory_status": data["inventory_status"],
-        "open_count": open_count,
-        "semantic_errors": errors,
-        "issues": issues,
-        "applied_decisions": applied,
-    }
-    write_json(folder / "review.json", review)
-    print(
-        f"AI KUs: {len(data['knowledge_units'])}; topics: {sum(len(u['topics']) for u in data['knowledge_units'])}; "
-        f"outcomes: {sum(len(u['learning_outcomes']) for u in data['knowledge_units'])}; open review issues: {open_count}; semantic errors: {len(errors)}"
+    print(f"Status: {aggregate_status}; output: {base}")
+    return int(
+        any(
+            row["semantic_errors"]
+            or (args.require_reviewed and row["open_review_items"])
+            for row in result_rows
+        )
     )
-    print(f"Status: {data['inventory_status']}; output: {base}")
-    return 1 if errors or (args.require_reviewed and open_count) else 0
 
 
 if __name__ == "__main__":

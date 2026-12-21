@@ -8,16 +8,7 @@ Its purpose is to support curriculum development, instructional resource evaluat
 
 ## Third-Party Intellectual Property
 
-This repository contains information collected from zyBooks, a Wiley brand, and may include:
-
-- Book titles and bibliographic information
-- Tables of contents
-- Chapter, section, lab, and activity titles
-- Instructional resource descriptions
-- Publication and release information
-- Revision histories
-- Publisher-provided table of contents mapping guides
-- Other publisher-provided metadata
+This repository contains metadata and source references for computing curriculum recommendations published by ACM and partner organizations, including IEEE Computer Society and AAAI. Authorized local inventories may contain knowledge areas, knowledge units, topics, illustrative learning outcomes, instructional-hour recommendations, and associated source metadata. Public redistribution of third-party content is not implied.
 
 Third-party materials remain the intellectual property of their respective rights holders and are subject to applicable copyright, licensing terms, and institutional agreements.
 
@@ -64,7 +55,7 @@ Private repository visibility is an access control mechanism and does not supers
 
 ## Publisher Independence
 
-This repository is an internal GC-STEM initiative. It is not an official zyBooks or Wiley publication or service.
+This repository is a GC-STEM initiative for internal curriculum work. It is not an official ACM, IEEE Computer Society, or AAAI publication or service.
 
 References to third-party products, services, trademarks, and organizations are provided for identification and academic purposes and do not imply endorsement.
 
@@ -80,3 +71,4 @@ References to third-party products, services, trademarks, and organizations are 
 This notice is provisional pending any required institutional review. It does not establish or modify licensing terms, institutional policies, contractual obligations, or permissions granted by third-party rights holders.
 
 Where conflicts arise, applicable law, institutional policies, licensing terms, and institutional agreements govern.
+

@@ -8,7 +8,7 @@ from html.parser import HTMLParser
 from typing import Any
 
 Json = dict[str, Any]
-ID = re.compile(r"^([A-Z]+-[A-Za-z][A-Za-z0-9/-]*):\s*(.+)$")
+ID = re.compile(r"^([A-Z]+-[A-Za-z][A-Za-z0-9/-]*)(?::\s*(.+))?$")
 REF = re.compile(r"\b[A-Z]{2,4}-[A-Za-z][A-Za-z0-9/-]*\b")
 MARK = re.compile(r"^([0-9]+|[A-Za-z]+)[.)]\s*(.*)$")
 LEVEL = re.compile(r"\bmso-list:[^;]*?\blevel(\d+)\b", re.IGNORECASE)
@@ -26,6 +26,7 @@ class Block:
     attrs: dict[str, str]
     pieces: list[str] = field(default_factory=list)
     anchors: list[str] = field(default_factory=list)
+    links: list[str] = field(default_factory=list)
 
     @property
     def text(self) -> str:
@@ -91,6 +92,8 @@ class WordHTML(HTMLParser):
         elif tag == "a" and self.block is not None:
             if anchor := a.get("name") or a.get("id"):
                 self.block.anchors.append(anchor)
+            if href := a.get("href"):
+                self.block.links.append(href)
         elif tag == "br":
             self.handle_data(" ")
 
@@ -130,7 +133,9 @@ def location(line: int, anchor: str | None = None) -> Json:
 
 
 def classification(text: str) -> str | None:
-    value = re.sub(r"[\s-]+", "", text.strip().rstrip(":"), flags=re.IGNORECASE).lower()
+    value = re.sub(
+        r"[\s-]+", "", text.split(":", 1)[0].strip(), flags=re.IGNORECASE
+    ).lower()
     return {"cscore": "cs_core", "kacore": "ka_core", "noncore": "non_core"}.get(value)
 
 
@@ -146,6 +151,12 @@ def marker(block: Block) -> tuple[int, str, str] | None:
         level = 1
     else:
         return None
+    # Word can reset numbering-list level independently of visible indentation.
+    indent = re.search(r"margin-left:\s*([0-9.]+)in", block.attrs.get("style", ""))
+    if indent and label.isdecimal() and float(indent.group(1)) == 0.25:
+        level = 1
+    elif indent and label.isalpha() and level == 1 and float(indent.group(1)) == 0.5:
+        level = 2
     return level, label.lower(), content
 
 
@@ -194,6 +205,8 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
     match = ID.fullmatch(heading.text)
     assert match is not None
     ku, title = match.groups()
+    # A heading containing only the publisher KU code (MSF-Calculus) has no title.
+    title = title or ku.split("-", 1)[1]
     anchor = heading.anchors[0] if heading.anchors else None
     unit: Json = {
         "id": ku,
@@ -202,6 +215,8 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
         "topics": [],
         "learning_outcomes": [],
         "notes": [],
+        "source_heading": heading.text,
+        "anchors": heading.anchors,
     }
     mode = "topic"
     core: str | None = None
@@ -217,6 +232,15 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
             stack.clear()
             continue
         if kind := classification(text):
+            if ":" in text and text.partition(":")[2].strip():
+                unit["notes"].append(
+                    {
+                        "text": text,
+                        "location": location(block.line),
+                        "section": mode,
+                        "core": kind,
+                    }
+                )
             if mode == "topic":
                 core = kind
             else:
@@ -226,7 +250,12 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
         parsed = marker(block)
         if parsed is None:
             unit["notes"].append(
-                {"text": text, "location": location(block.line), "section": mode}
+                {
+                    "text": text,
+                    "location": location(block.line),
+                    "section": mode,
+                    "core": core if mode == "topic" else outcome_core,
+                }
             )
             if LEVEL.search(block.attrs.get("style", "")):
                 issues.append(
@@ -237,7 +266,11 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
                         block.line,
                     )
                 )
-            elif not re.match(r"^\(?(Note\b|See also:)", text, re.IGNORECASE):
+            elif (
+                not re.match(r"^\(?(Note\b|See also:)", text, re.IGNORECASE)
+                and not text.startswith("The recommended topics are the same between")
+                and (core is not None or mode == "outcome")
+            ):
                 issues.append(
                     issue(
                         "unclassified-paragraph",
@@ -302,7 +335,15 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
             unit["topics"].append(record)
         else:
             record["core"] = outcome_core
+            record["parent_id"] = (
+                f"{ku}:LO:{'.'.join(stack[:-1])}" if len(stack) > 1 else None
+            )
             unit["learning_outcomes"].append(record)
+    outcome_parents = {
+        r["parent_id"] for r in unit["learning_outcomes"] if r["parent_id"]
+    }
+    for r in unit["learning_outcomes"]:
+        r["role"] = "group" if r["id"] in outcome_parents else "outcome"
     return unit
 
 
@@ -329,6 +370,9 @@ def parse_ka(doc: WordHTML, ka: str) -> tuple[Json, list[Json]]:
         "core_hours": {},
         "dispositions": [],
         "relationships": [],
+        "core_topic_rows": [],
+        "unmatched_hour_summary_rows": [],
+        "disposition_notes": [],
     }
     if not units:
         issues.append(issue("missing-ka", ka, "No knowledge unit headings found.", 1))
@@ -345,6 +389,7 @@ def parse_ka(doc: WordHTML, ka: str) -> tuple[Json, list[Json]]:
     populate_dispositions(doc, result, issues)
     populate_core_hours(doc, result, issues)
     populate_skill_table(doc, result, issues)
+    reconcile_hour_tables(result, issues)
     return result, issues
 
 
@@ -375,6 +420,9 @@ def populate_core_hours(doc: WordHTML, result: Json, issues: list[Json]) -> None
     units = {
         clean(unit["title"]).casefold(): unit for unit in result["knowledge_units"]
     }
+    anchors = {
+        anchor: unit for unit in result["knowledge_units"] for anchor in unit["anchors"]
+    }
     for row in expand_rows(table)[1:]:
         if len(row) < 3:
             continue
@@ -382,8 +430,31 @@ def populate_core_hours(doc: WordHTML, result: Json, issues: list[Json]) -> None
         if name.casefold().startswith("total"):
             result["core_hours"] = hour_summary(cs, kc, row[0].line)
             continue
-        unit = units.get(name.casefold())
+        linked = {
+            anchors[link[1:]]["id"]: anchors[link[1:]]
+            for block in row[0].blocks
+            for link in block.links
+            if link.startswith("#") and link[1:] in anchors
+        }
+        unit = (
+            next(iter(linked.values()))
+            if len(linked) == 1
+            else units.get(name.casefold())
+        )
+        if unit is not None and name.casefold() != unit["title"].casefold():
+            issues.append(
+                issue(
+                    "hour-title-variant",
+                    unit["id"],
+                    "Hour-summary title differs from the KU heading; linked using the explicit source anchor.",
+                    row[0].line,
+                    severity="warning",
+                )
+            )
         if unit is None:
+            result["unmatched_hour_summary_rows"].append(
+                {"title": name, "hours": hour_summary(cs, kc, row[0].line)}
+            )
             issues.append(
                 issue(
                     "unmatched-hour-row",
@@ -394,6 +465,25 @@ def populate_core_hours(doc: WordHTML, result: Json, issues: list[Json]) -> None
             )
             continue
         unit["core_hours"] = hour_summary(cs, kc, row[0].line)
+        unit["core_hours"]["source_title"] = name
+
+
+def cell_record(cell: Cell) -> Json:
+    return {
+        "line": cell.line,
+        "text": cell.text,
+        "paragraphs": [{"line": b.line, "text": b.text} for b in cell.blocks],
+    }
+
+
+def compact_marker(text: str) -> tuple[str, str] | None:
+    match = re.match(
+        r"^(\d+)([a-z])(?:\s+([ivxlcdm]+))?[.)]\s*(.+)$", text, re.IGNORECASE
+    )
+    if not match:
+        return None
+    decimal, alpha, roman, content = match.groups()
+    return ".".join(x.lower() for x in (decimal, alpha, roman) if x), content
 
 
 def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> None:
@@ -419,46 +509,36 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
     units = {unit["id"]: unit for unit in result["knowledge_units"]}
     groups: dict[int, Json] = {}
     for row in expand_rows(table)[1:]:
+        rowline = row[1].line if len(row) >= 2 else row[0].line
+        raw_row: Json = {
+            "id": f"{ka}:row:{rowline}",
+            "location": location(rowline),
+            "cells": [cell_record(c) for c in row],
+            "linked_topic_ids": [],
+            "mapping_status": "unresolved",
+        }
+        result["core_topic_rows"].append(raw_row)
         if len(row) != 5:
             issues.append(
                 issue(
                     "unexpected-skill-row",
                     ka,
                     f"Expected five columns, found {len(row)}.",
-                    row[0].line,
+                    rowline,
                 )
             )
             continue
         ku_cell, topic_cell, skill_cell, core_cell, hour_cell = row
         refs = REF.findall(ku_cell.text)
-        ku_ids = [ref for ref in refs if ref in units]
-        if len(ku_ids) != 1:
-            issues.append(
-                issue(
-                    "unmatched-skill-ku",
-                    ka,
-                    f"Cannot resolve KU cell: {ku_cell.text!r}.",
-                    ku_cell.line,
-                )
-            )
-            continue
-        ku = ku_ids[0]
-        unit = units[ku]
-        core = {"CS": "cs_core", "KA": "ka_core"}.get(core_cell.text.upper())
-        skill_levels = [
+        ku_ids = sorted({ref for ref in refs if ref in units})
+        core = {"CS": "cs_core", "KA": "ka_core", "CS/KA": "cs_ka_core"}.get(
+            core_cell.text.upper()
+        )
+        skills = [
             name
             for name in SKILLS
             if re.search(rf"\b{name}\b", skill_cell.text, re.IGNORECASE)
         ]
-        if not core or not skill_levels:
-            issues.append(
-                issue(
-                    "ambiguous-skill-row",
-                    ku,
-                    f"Core={core_cell.text!r}, skills={skill_cell.text!r}.",
-                    topic_cell.line,
-                )
-            )
         group = groups.setdefault(
             hour_cell.line,
             {
@@ -467,27 +547,67 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
                 "shared_with": [],
                 "core": core,
                 "hours_raw": hour_cell.text,
+                "hour_components": [
+                    float(b.text)
+                    for b in hour_cell.blocks
+                    if re.fullmatch(r"\d+(?:\.\d+)?", b.text)
+                ],
                 "hours": float(hour_cell.text)
                 if re.fullmatch(r"\d+(?:\.\d+)?", hour_cell.text)
                 else None,
                 "topic_ids": [],
                 "location": location(hour_cell.line),
+                "row_ids": [],
+                "mapping_status": "unresolved",
             },
         )
-        if ku not in group["ku_ids"]:
-            group["ku_ids"].append(ku)
+        group["ku_ids"] = sorted(set(group["ku_ids"]) | set(ku_ids))
         group["shared_with"] = sorted(
             set(group["shared_with"]) | (set(refs) - set(ku_ids))
         )
+        group["row_ids"].append(raw_row["id"])
+        raw_row["hours_group_id"] = group["id"]
+        # Multiple in-KA codes or compact mixed entries do not establish an unambiguous KU-to-topic mapping.
+        if len(ku_ids) != 1 or (ka == "AL" and len(refs) != 1):
+            issues.append(
+                issue(
+                    "compound-skill-row",
+                    raw_row["id"],
+                    "Several KU entries share a detailed table row; retain the raw cells for manual alignment.",
+                    rowline,
+                )
+            )
+            continue
+        ku = ku_ids[0]
+        unit = units[ku]
+        if not core or not skills:
+            issues.append(
+                issue(
+                    "ambiguous-skill-row",
+                    ku,
+                    f"Core={core_cell.text!r}, skills={skill_cell.text!r}.",
+                    topic_cell.line,
+                )
+            )
         stack: list[str] = []
         by_number: dict[str, list[Json]] = {}
         for topic in unit["topics"]:
             by_number.setdefault(topic["number"], []).append(topic)
+        mapped = 0
+        count = 0
         for block in topic_cell.blocks:
             if not block.text:
                 continue
+            count += 1
             item = marker(block)
-            if item is None:
+            compact = compact_marker(block.text)
+            if compact:
+                number, content = compact
+            elif item:
+                level, label, content = item
+                stack = stack[: level - 1] + [label]
+                number = ".".join(stack)
+            else:
                 issues.append(
                     issue(
                         "unparsed-skill-topic",
@@ -497,9 +617,6 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
                     )
                 )
                 continue
-            level, label, content = item
-            stack = stack[: level - 1] + [label]
-            number = ".".join(stack)
             possible = by_number.get(number, [])
             if len(possible) != 1:
                 issues.append(
@@ -512,7 +629,9 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
                 )
                 continue
             topic = possible[0]
-            if topic["core"] != core:
+            if topic["core"] != core and not (
+                core == "cs_ka_core" and topic["core"] in {"cs_core", "ka_core"}
+            ):
                 issues.append(
                     issue(
                         "core-conflict",
@@ -521,7 +640,7 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
                         block.line,
                     )
                 )
-            # Compare text conservatively; capture disagreements rather than overwrite body text.
+                continue
             if clean(content).casefold() != clean(topic["text"]).casefold():
                 issues.append(
                     issue(
@@ -532,35 +651,95 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
                         severity="warning",
                     )
                 )
-            topic["skill_levels"] = sorted(
-                set(topic["skill_levels"]) | set(skill_levels)
-            )
+            topic["skill_levels"] = sorted(set(topic["skill_levels"]) | set(skills))
             topic["skill_evidence"].append(
                 {
                     "location": location(block.line),
-                    "skill_levels": skill_levels,
+                    "skill_levels": skills,
                     "hours_group_id": group["id"],
                     "table_text": content,
                     "scope": "table_row",
+                    "row_id": raw_row["id"],
+                    "table_core": core,
+                    "skill_raw": skill_cell.text,
                 }
             )
             if topic["id"] not in group["topic_ids"]:
                 group["topic_ids"].append(topic["id"])
+            if topic["id"] not in raw_row["linked_topic_ids"]:
+                raw_row["linked_topic_ids"].append(topic["id"])
+            mapped += 1
+        raw_row["mapping_status"] = (
+            "linked"
+            if count and mapped == count
+            else "partial"
+            if mapped
+            else "unresolved"
+        )
     result["hour_groups"] = list(groups.values())
-    for unit in units.values():
-        for shared in unit.get("core_hours", {}).get("shared_cs_core", []):
-            result["relationships"].append(
-                {
-                    "type": "shared_core_hours",
-                    "from_id": unit["id"],
-                    "to_id": shared["ka_id"],
-                    "hours": shared["hours"],
-                    "location": unit["core_hours"]["location"],
-                }
+    for group in groups.values():
+        statuses = [
+            row["mapping_status"]
+            for row in result["core_topic_rows"]
+            if row["id"] in group["row_ids"]
+        ]
+        group["mapping_status"] = (
+            "linked"
+            if statuses and all(s == "linked" for s in statuses)
+            else "partial"
+            if group["topic_ids"]
+            else "unresolved"
+        )
+        if group["hours"] is None:
+            issues.append(
+                issue(
+                    "non-scalar-hour-cell",
+                    group["id"],
+                    "Detailed table hour value is not a single number; preserve raw value and do not sum it.",
+                    group["location"]["line"],
+                    severity="warning",
+                )
             )
     for unit in units.values():
+        hours = unit.get("core_hours", {})
+        for hour_field, designation in (
+            ("shared_cs_core", "cs_core"),
+            ("shared_ka_core", "ka_core"),
+        ):
+            for shared in hours.get(hour_field, []):
+                result["relationships"].append(
+                    {
+                        "type": "shared_core_hours",
+                        "from_id": unit["id"],
+                        "to_id": shared["ka_id"],
+                        "hours": shared["hours"],
+                        "core": designation,
+                        "location": hours["location"],
+                    }
+                )
+        topic_by_id = {topic["id"]: topic for topic in unit["topics"]}
         for topic in unit["topics"]:
-            if topic["core"] in {"cs_core", "ka_core"} and not topic["skill_levels"]:
+            parent = topic_by_id.get(topic["parent_id"])
+            inherited = False
+            while parent:
+                if parent["skill_levels"]:
+                    inherited = True
+                    break
+                parent = topic_by_id.get(parent["parent_id"])
+            topic["skill_coverage"] = (
+                "direct_table"
+                if topic["skill_levels"]
+                else "parent_table"
+                if inherited
+                else "unmatched"
+                if topic["core"] in {"cs_core", "ka_core"}
+                else "not_applicable"
+            )
+            if (
+                topic["core"] in {"cs_core", "ka_core"}
+                and not topic["skill_levels"]
+                and not inherited
+            ):
                 issues.append(
                     issue(
                         "missing-skill",
@@ -573,25 +752,78 @@ def populate_skill_table(doc: WordHTML, result: Json, issues: list[Json]) -> Non
 
 
 def hour_summary(cs: str, kc: str, line: int) -> Json:
-    """Keep blank allocations distinct from zero and retain the original cell values."""
-    own_match = re.match(r"^\d+(?:\.\d+)?", cs)
-    shared = [
-        {"ka_id": ka, "hours": float(hours)}
-        for hours, ka in re.findall(r"\+\s*(\d+(?:\.\d+)?)\s*\(([A-Z]+)\)", cs)
-    ]
-    own = float(own_match.group()) if own_match else None
-    ka_hours = float(kc) if re.fullmatch(r"\d+(?:\.\d+)?", kc) else None
+    def parse_hours(value: str) -> tuple[float | None, list[Json], float | None]:
+        own_match = re.match(r"^\d+(?:\.\d+)?", value)
+        shared = [
+            {"ka_id": ka, "hours": float(hours)}
+            for hours, ka in re.findall(r"\+\s*(\d+(?:\.\d+)?)\s*\(([A-Z]+)\)", value)
+        ]
+        own = float(own_match.group()) if own_match else None
+        return (
+            own,
+            shared,
+            own + sum(s["hours"] for s in shared) if own is not None else None,
+        )
+
+    own, shared, gross = parse_hours(cs)
+    own_ka, shared_ka, gross_ka = parse_hours(kc)
     return {
         "cs_core_raw": cs,
         "ka_core_raw": kc,
         "allocated_cs_core": own,
         "shared_cs_core": shared,
-        "gross_cs_core": own + sum(x["hours"] for x in shared)
-        if own is not None
-        else None,
-        "ka_core": ka_hours,
+        "gross_cs_core": gross,
+        "ka_core": own_ka,
+        "shared_ka_core": shared_ka,
+        "gross_ka_core": gross_ka,
         "location": location(line),
     }
+
+
+def reconcile_hour_tables(result: Json, issues: list[Json]) -> None:
+    """Record comparison basis; a source discrepancy is not a parser or schema failure."""
+    totals: Json = {}
+    for core, own_key, gross_key in (
+        ("cs_core", "allocated_cs_core", "gross_cs_core"),
+        ("ka_core", "ka_core", "gross_ka_core"),
+    ):
+        units = [u.get("core_hours", {}) for u in result["knowledge_units"]]
+        allocated = sum(u.get(own_key) or 0 for u in units)
+        gross = sum(u.get(gross_key) or 0 for u in units)
+        groups = [g for g in result["hour_groups"] if g["core"] == core]
+        mixed = [g for g in result["hour_groups"] if g["core"] == "cs_ka_core"]
+        complete = (
+            bool(groups) and not mixed and all(g["hours"] is not None for g in groups)
+        )
+        scalar_sum = sum(g["hours"] or 0 for g in groups)
+        basis = (
+            "allocated"
+            if complete and scalar_sum == allocated
+            else "gross"
+            if complete and scalar_sum == gross
+            else "not_comparable"
+            if not complete
+            else "discrepancy"
+        )
+        totals[core] = {
+            "overview_allocated": allocated,
+            "overview_gross": gross,
+            "detail_scalar_sum": scalar_sum,
+            "detail_component_sum": sum(
+                sum(g.get("hour_components", [])) for g in groups
+            ),
+            "detail_basis": basis,
+        }
+        if basis in {"not_comparable", "discrepancy"}:
+            issues.append(
+                issue(
+                    "hour-table-reconciliation",
+                    f"{result['id']}:{core}",
+                    f"Detailed table comparison: {basis}; scalar detail subtotal {scalar_sum}, overview allocated {allocated}, gross {gross}.",
+                    result.get("location", {}).get("line", 1),
+                )
+            )
+    result["hour_reconciliation"] = totals
 
 
 def populate_dispositions(doc: WordHTML, result: Json, issues: list[Json]) -> None:
@@ -607,8 +839,15 @@ def populate_dispositions(doc: WordHTML, result: Json, issues: list[Json]) -> No
                     break
                 if not item.text:
                     continue
-                text = item.text.lstrip("●•o ")
+                if not item.text.startswith(("\u25cf", "\u2022", "o ")):
+                    result["disposition_notes"].append(
+                        {"text": item.text, "location": location(item.line)}
+                    )
+                    continue
+                text = item.text.lstrip("\u25cf\u2022o ")
                 name, separator, description = text.partition(":")
+                if not separator or (". " in name):
+                    name, separator, description = text.partition(". ")
                 if not separator:
                     issues.append(
                         issue(
@@ -616,6 +855,7 @@ def populate_dispositions(doc: WordHTML, result: Json, issues: list[Json]) -> No
                             result["id"],
                             "Disposition does not have expected name/description structure.",
                             item.line,
+                            severity="warning",
                         )
                     )
                 result["dispositions"].append(

@@ -4,7 +4,10 @@
   "type": "object",
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "curriculum_id": {
       "const": "cs2023"
@@ -208,6 +211,22 @@
                       },
                       "scope": {
                         "const": "table_row"
+                      },
+                      "row_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "table_core": {
+                        "enum": [
+                          "cs_core",
+                          "ka_core",
+                          "cs_ka_core",
+                          "non_core",
+                          null
+                        ]
+                      },
+                      "skill_raw": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -226,6 +245,14 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "skill_coverage": {
+                  "enum": [
+                    "direct_table",
+                    "parent_table",
+                    "unmatched",
+                    "not_applicable"
+                  ]
                 }
               },
               "required": [
@@ -291,6 +318,18 @@
                     "non_core",
                     null
                   ]
+                },
+                "role": {
+                  "enum": [
+                    "group",
+                    "outcome"
+                  ]
+                },
+                "parent_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -341,6 +380,14 @@
                   "enum": [
                     "topic",
                     "outcome"
+                  ]
+                },
+                "core": {
+                  "enum": [
+                    "cs_core",
+                    "ka_core",
+                    "non_core",
+                    null
                   ]
                 }
               },
@@ -427,6 +474,37 @@
                   "anchor"
                 ],
                 "additionalProperties": false
+              },
+              "shared_ka_core": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ka_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "hours": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "ka_id",
+                    "hours"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gross_ka_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "source_title": {
+                "type": "string"
               }
             },
             "required": [
@@ -439,6 +517,16 @@
               "location"
             ],
             "additionalProperties": false
+          },
+          "source_heading": {
+            "type": "string",
+            "minLength": 1
+          },
+          "anchors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -479,6 +567,7 @@
             "enum": [
               "cs_core",
               "ka_core",
+              "cs_ka_core",
               "non_core",
               null
             ]
@@ -524,6 +613,27 @@
               "anchor"
             ],
             "additionalProperties": false
+          },
+          "row_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "mapping_status": {
+            "enum": [
+              "linked",
+              "partial",
+              "unresolved"
+            ]
+          },
+          "hour_components": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
           }
         },
         "required": [
@@ -614,6 +724,37 @@
             "anchor"
           ],
           "additionalProperties": false
+        },
+        "shared_ka_core": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ka_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "hours": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ka_id",
+              "hours"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "gross_ka_core": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "source_title": {
+          "type": "string"
         }
       },
       "required": [
@@ -720,6 +861,12 @@
               "anchor"
             ],
             "additionalProperties": false
+          },
+          "core": {
+            "enum": [
+              "cs_core",
+              "ka_core"
+            ]
           }
         },
         "required": [
@@ -731,6 +878,370 @@
         ],
         "additionalProperties": false
       }
+    },
+    "core_topic_rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "source_id",
+              "line",
+              "anchor"
+            ],
+            "additionalProperties": false
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "text": {
+                  "type": "string"
+                },
+                "paragraphs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "line",
+                "text",
+                "paragraphs"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "linked_topic_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "mapping_status": {
+            "enum": [
+              "linked",
+              "partial",
+              "unresolved"
+            ]
+          },
+          "hours_group_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "location",
+          "cells",
+          "linked_topic_ids",
+          "mapping_status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unmatched_hour_summary_rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "object",
+            "properties": {
+              "cs_core_raw": {
+                "type": "string"
+              },
+              "ka_core_raw": {
+                "type": "string"
+              },
+              "allocated_cs_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "shared_cs_core": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ka_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "hours": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "ka_id",
+                    "hours"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gross_cs_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "ka_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "location": {
+                "type": "object",
+                "properties": {
+                  "source_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "line": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "anchor": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "source_id",
+                  "line",
+                  "anchor"
+                ],
+                "additionalProperties": false
+              },
+              "shared_ka_core": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ka_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "hours": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "ka_id",
+                    "hours"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gross_ka_core": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "source_title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cs_core_raw",
+              "ka_core_raw",
+              "allocated_cs_core",
+              "shared_cs_core",
+              "gross_cs_core",
+              "ka_core",
+              "location"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "title",
+          "hours"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "disposition_notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "anchor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "source_id",
+              "line",
+              "anchor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "text",
+          "location"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "hour_reconciliation": {
+      "type": "object",
+      "properties": {
+        "cs_core": {
+          "type": "object",
+          "properties": {
+            "overview_allocated": {
+              "type": "number",
+              "minimum": 0
+            },
+            "overview_gross": {
+              "type": "number",
+              "minimum": 0
+            },
+            "detail_scalar_sum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "detail_component_sum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "detail_basis": {
+              "enum": [
+                "allocated",
+                "gross",
+                "not_comparable",
+                "discrepancy"
+              ]
+            }
+          },
+          "required": [
+            "overview_allocated",
+            "overview_gross",
+            "detail_scalar_sum",
+            "detail_component_sum",
+            "detail_basis"
+          ],
+          "additionalProperties": false
+        },
+        "ka_core": {
+          "type": "object",
+          "properties": {
+            "overview_allocated": {
+              "type": "number",
+              "minimum": 0
+            },
+            "overview_gross": {
+              "type": "number",
+              "minimum": 0
+            },
+            "detail_scalar_sum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "detail_component_sum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "detail_basis": {
+              "enum": [
+                "allocated",
+                "gross",
+                "not_comparable",
+                "discrepancy"
+              ]
+            }
+          },
+          "required": [
+            "overview_allocated",
+            "overview_gross",
+            "detail_scalar_sum",
+            "detail_component_sum",
+            "detail_basis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "cs_core",
+        "ka_core"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
@@ -747,5 +1258,24 @@
     "dispositions",
     "relationships"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "core_topic_rows",
+          "unmatched_hour_summary_rows",
+          "disposition_notes",
+          "hour_reconciliation"
+        ]
+      }
+    }
+  ]
 }

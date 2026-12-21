@@ -53,14 +53,47 @@ def semantic_errors(data: Json, metadata: Json) -> list[str]:
             group = groups.get(evidence["hours_group_id"])
             if group is None or topic["id"] not in group["topic_ids"]:
                 errors.append(f"Invalid skill evidence hour group: {topic['id']}")
+    rows = {row["id"]: row for row in data.get("core_topic_rows", [])}
+    if len(rows) != len(data.get("core_topic_rows", [])):
+        errors.append("Duplicate detailed table row IDs")
     for group in groups.values():
-        if group["hours"] is None or not group["topic_ids"]:
-            errors.append(f"Unresolved hour group: {group['id']}")
+        # Unresolved/non-scalar source evidence is structurally valid if explicitly preserved.
+        if (group["hours"] is None or not group["topic_ids"]) and not group.get(
+            "row_ids"
+        ):
+            errors.append(
+                f"Unresolved hour group without raw source evidence: {group['id']}"
+            )
+        for row_id in group.get("row_ids", []):
+            if row_id not in rows or rows[row_id].get("hours_group_id") != group["id"]:
+                errors.append(
+                    f"Hour group row reference mismatch: {group['id']} / {row_id}"
+                )
         for topic_id in group["topic_ids"]:
-            if topic_id not in topics or topics[topic_id]["core"] != group["core"]:
+            if topic_id not in topics or (
+                topics[topic_id]["core"] != group["core"]
+                and not (
+                    group["core"] == "cs_ka_core"
+                    and topics[topic_id]["core"] in {"cs_core", "ka_core"}
+                )
+            ):
                 errors.append(
                     f"Hour group topic/core mismatch: {group['id']} / {topic_id}"
                 )
+    for row in rows.values():
+        for topic_id in row["linked_topic_ids"]:
+            if topic_id not in topics:
+                errors.append(f"Unknown linked row topic: {row['id']} / {topic_id}")
+        if row.get("hours_group_id") and row["hours_group_id"] not in groups:
+            errors.append(f"Unknown row hour group: {row['id']}")
+    for unit in units:
+        outcome_ids_in_unit = {r["id"] for r in unit["learning_outcomes"]}
+        for outcome in unit["learning_outcomes"]:
+            if (
+                outcome.get("parent_id")
+                and outcome["parent_id"] not in outcome_ids_in_unit
+            ):
+                errors.append(f"Unknown outcome parent: {outcome['id']}")
     allocated = sum(
         (u.get("core_hours", {}).get("allocated_cs_core") or 0) for u in units
     )
@@ -72,15 +105,39 @@ def semantic_errors(data: Json, metadata: Json) -> list[str]:
     ka = sum((u.get("core_hours", {}).get("ka_core") or 0) for u in units)
     if allocated != entry["cs_core_hours"] or ka != entry["ka_core_hours"]:
         errors.append("KU hour allocation does not equal official KA summary")
-    if (
-        sum(g["hours"] or 0 for g in groups.values() if g["core"] == "cs_core")
-        != allocated + shared
-    ):
-        errors.append(
-            "Core-topic table CS hours do not equal allocated plus shared CS hours"
-        )
-    if sum(g["hours"] or 0 for g in groups.values() if g["core"] == "ka_core") != ka:
-        errors.append("Core-topic table KA hours do not equal allocated KA hours")
+    # A source-level discrepancy must remain in the review queue; it does not make the preservation schema invalid.
+    if "hour_reconciliation" not in data:
+        if (
+            sum(g["hours"] or 0 for g in groups.values() if g["core"] == "cs_core")
+            != allocated + shared
+        ):
+            errors.append(
+                "Core-topic table CS hours do not equal allocated plus shared CS hours"
+            )
+        if (
+            sum(g["hours"] or 0 for g in groups.values() if g["core"] == "ka_core")
+            != ka
+        ):
+            errors.append("Core-topic table KA hours do not equal allocated KA hours")
+    else:
+        for designation, own_key, gross_key in (
+            ("cs_core", "allocated_cs_core", "gross_cs_core"),
+            ("ka_core", "ka_core", "gross_ka_core"),
+        ):
+            info = data["hour_reconciliation"][designation]
+            own = sum(u.get("core_hours", {}).get(own_key) or 0 for u in units)
+            gross = sum(u.get("core_hours", {}).get(gross_key) or 0 for u in units)
+            scalar = sum(
+                g["hours"] or 0 for g in groups.values() if g["core"] == designation
+            )
+            if (
+                info["overview_allocated"],
+                info["overview_gross"],
+                info["detail_scalar_sum"],
+            ) != (own, gross, scalar):
+                errors.append(
+                    f"Hour reconciliation record is inconsistent: {designation}"
+                )
     if data["id"] == "AI" and (allocated, shared, ka) != (12, 4, 18):
         errors.append(
             "AI final report benchmark hours mismatch (12 allocated, 4 shared, 18 KA)"
@@ -90,8 +147,13 @@ def semantic_errors(data: Json, metadata: Json) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=ROOT / ".optional" / "cs2023-ai")
+    parser.add_argument("--input", type=Path, default=ROOT / ".optional" / "cs2023")
     parser.add_argument("--require-reviewed", action="store_true")
+    parser.add_argument(
+        "--schema-only",
+        action="store_true",
+        help="Validate tracked schemas and source/catalog metadata without private data",
+    )
     args = parser.parse_args()
     try:
         from jsonschema import Draft202012Validator  # type: ignore[import-not-found]
@@ -101,28 +163,102 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
+    if args.schema_only:
+        errors = schema_only_errors(Draft202012Validator)
+        for error in errors:
+            print(error, file=sys.stderr)
+        print(f"Tracked schema/metadata validation: {len(errors)} errors")
+        return int(bool(errors))
     base = args.input
     folder = base / "curricula" / "cs2023"
-    ai_folder = folder / "knowledge-areas" / "ai"
+    metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8-sig"))
+    source = json.loads((folder / "sources.json").read_text(encoding="utf-8-sig"))
     checks = [
         (base / "catalog" / "catalog.json", ROOT / "catalog" / "schema.json"),
         (folder / "metadata.json", ROOT / "schemas" / "metadata.schema.json"),
         (folder / "sources.json", ROOT / "schemas" / "sources.schema.json"),
-        (ai_folder / "ai.json", ROOT / "schemas" / "cs2023.schema.json"),
-        (ai_folder / "review.json", ROOT / "schemas" / "review.schema.json"),
     ]
+    records = []
+    for entry in metadata["knowledge_areas"]:
+        if entry["inventory_status"] == "not_collected":
+            continue
+        ka = entry["id"].lower()
+        ka_folder = folder / "knowledge-areas" / ka
+        checks.extend(
+            [
+                (ka_folder / f"{ka}.json", ROOT / "schemas" / "cs2023.schema.json"),
+                (ka_folder / "review.json", ROOT / "schemas" / "review.schema.json"),
+            ]
+        )
+        data = json.loads((ka_folder / f"{ka}.json").read_text(encoding="utf-8-sig"))
+        review = json.loads((ka_folder / "review.json").read_text(encoding="utf-8-sig"))
+        records.append((entry, data, review))
     errors: list[str] = []
     for path, schema_path in checks:
         instance = json.loads(path.read_text(encoding="utf-8-sig"))
         schema = json.loads(schema_path.read_text(encoding="utf-8-sig"))
         Draft202012Validator.check_schema(schema)
         for error in Draft202012Validator(schema).iter_errors(instance):
-            errors.append(f"{path.name}: {list(error.path)} {error.message}")
-    data = json.loads((ai_folder / "ai.json").read_text(encoding="utf-8"))
-    metadata = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
-    review = json.loads((ai_folder / "review.json").read_text(encoding="utf-8"))
-    source = json.loads((folder / "sources.json").read_text(encoding="utf-8"))
-    errors.extend(semantic_errors(data, metadata))
+            errors.append(f"{path}: {list(error.path)} {error.message}")
+    open_count = 0
+    for entry, data, review in records:
+        errors.extend(
+            f"{entry['id']}: {error}" for error in semantic_errors(data, metadata)
+        )
+        errors.extend(
+            f"{entry['id']}: {error}"
+            for error in review_errors(data, review, source, entry)
+        )
+        open_count += review["open_count"]
+        if args.require_reviewed and (
+            review["open_count"] or data["inventory_status"] != "reviewed"
+        ):
+            errors.append(f"{entry['id']}: inventory not ready for promotion")
+    if not records:
+        errors.append("No collected KAs to validate")
+    for error in errors:
+        print(error, file=sys.stderr)
+    print(
+        f"{len(records)} KAs; {len(errors)} validation errors; {open_count} open review items"
+    )
+    return int(bool(errors))
+
+
+def schema_only_errors(validator: Any) -> list[str]:
+    errors: list[str] = []
+    for path in sorted((ROOT / "schemas").glob("*.schema.json")) + [
+        ROOT / "catalog" / "schema.json"
+    ]:
+        validator.check_schema(json.loads(path.read_text(encoding="utf-8-sig")))
+    checks = [
+        (ROOT / "catalog" / "catalog.json", ROOT / "catalog" / "schema.json"),
+        (
+            ROOT / "curricula" / "cs2023" / "metadata.json",
+            ROOT / "schemas" / "metadata.schema.json",
+        ),
+        (
+            ROOT / "curricula" / "cs2023" / "sources.json",
+            ROOT / "schemas" / "sources.schema.json",
+        ),
+    ]
+    checks.extend(
+        (path, ROOT / "schemas" / "decisions.schema.json")
+        for path in (ROOT / "curricula" / "cs2023" / "knowledge-areas").glob(
+            "*/decisions.json"
+        )
+    )
+    for path, schema_path in checks:
+        schema = json.loads(schema_path.read_text(encoding="utf-8-sig"))
+        instance = json.loads(path.read_text(encoding="utf-8-sig"))
+        errors.extend(
+            f"{path.name}: {list(e.path)} {e.message}"
+            for e in validator(schema).iter_errors(instance)
+        )
+    return errors
+
+
+def review_errors(data: Json, review: Json, source: Json, entry: Json) -> list[str]:
+    errors: list[str] = []
     if (
         review["source_sha256"] != data["source_sha256"]
         or source["sources"][0]["sha256"] != data["source_sha256"]
@@ -130,16 +266,24 @@ def main() -> int:
         errors.append("Source fingerprint mismatch")
     if review["open_count"] != sum(i["status"] == "open" for i in review["issues"]):
         errors.append("Review open count mismatch")
-    if args.require_reviewed and (
-        review["open_count"] or data["inventory_status"] != "reviewed"
+    if (
+        review["inventory_status"] != data["inventory_status"]
+        or entry["inventory_status"] != data["inventory_status"]
     ):
-        errors.append(
-            "Inventory is not ready for promotion; unresolved review items remain"
-        )
-    for error in errors:
-        print(error, file=sys.stderr)
-    print(f"{len(errors)} validation errors; {review['open_count']} open review items")
-    return int(bool(errors))
+        errors.append("Inconsistent inventory statuses")
+    if data["inventory_status"] == "reviewed" and (
+        review["open_count"] or review["semantic_errors"]
+    ):
+        errors.append("Reviewed inventory still has open issues or errors")
+    targets = {(i["code"], i["target"]) for i in review["issues"]}
+    for designation, info in data.get("hour_reconciliation", {}).items():
+        if (
+            info["detail_basis"] in {"not_comparable", "discrepancy"}
+            and ("hour-table-reconciliation", f"{data['id']}:{designation}")
+            not in targets
+        ):
+            errors.append(f"Unrecorded hour-table discrepancy: {designation}")
+    return errors
 
 
 if __name__ == "__main__":
