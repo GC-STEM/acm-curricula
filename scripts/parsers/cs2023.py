@@ -10,6 +10,9 @@ from typing import Any
 Json = dict[str, Any]
 ID = re.compile(r"^([A-Z]+-[A-Za-z][A-Za-z0-9/-]*)(?::\s*(.+))?$")
 REF = re.compile(r"\b[A-Z]{2,4}-[A-Za-z][A-Za-z0-9/-]*\b")
+EXPLICIT_REF = re.compile(
+    r"\b(?:see also|cross[- ]reference)\s*:\s*([^)]*)", re.IGNORECASE
+)
 MARK = re.compile(r"^([0-9]+|[A-Za-z]+)[.)]\s*(.*)$")
 LEVEL = re.compile(r"\bmso-list:[^;]*?\blevel(\d+)\b", re.IGNORECASE)
 SKILLS = ("Explain", "Apply", "Evaluate", "Develop")
@@ -201,10 +204,17 @@ def issue(
     }
 
 
-def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
+def parse_unit(
+    heading: Block,
+    blocks: list[Block],
+    issues: list[Json],
+    *,
+    known_kus: set[str] | None = None,
+) -> Json:
     match = ID.fullmatch(heading.text)
     assert match is not None
     ku, title = match.groups()
+    known = known_kus if known_kus is not None else {ku}
     # A heading containing only the publisher KU code (MSF-Calculus) has no title.
     title = title or ku.split("-", 1)[1]
     anchor = heading.anchors[0] if heading.anchors else None
@@ -312,6 +322,24 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
             "location": location(block.line),
         }
         if mode == "topic":
+            # A hyphenated token is a cross-reference only when it matches a
+            # KU heading in the endorsed report, including uncollected KAs.
+            references = sorted((set(REF.findall(content)) & known) - {ku})
+            explicit = {
+                ref
+                for annotated in EXPLICIT_REF.findall(content)
+                for ref in REF.findall(annotated)
+            }
+            for unresolved in sorted(explicit - known):
+                issues.append(
+                    issue(
+                        "unrecognized-cross-reference",
+                        item_id,
+                        f"Explicit source reference {unresolved!r} has no matching KU heading; preserve the source text.",
+                        block.line,
+                        severity="warning",
+                    )
+                )
             record.update(
                 {
                     "core": core,
@@ -320,7 +348,7 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
                     else None,
                     "skill_levels": [],
                     "skill_evidence": [],
-                    "cross_references": sorted(set(REF.findall(content)) - {ku}),
+                    "cross_references": references,
                 }
             )
             if core is None:
@@ -350,6 +378,11 @@ def parse_unit(heading: Block, blocks: list[Block], issues: list[Json]) -> Json:
 def parse_ka(doc: WordHTML, ka: str) -> tuple[Json, list[Json]]:
     issues: list[Json] = []
     units: list[Json] = []
+    known_kus = {
+        match.group(1)
+        for heading in doc.blocks
+        if heading.tag == "h3" and (match := ID.fullmatch(heading.text))
+    }
     for index, heading in enumerate(doc.blocks):
         if (
             heading.tag != "h3"
@@ -360,7 +393,11 @@ def parse_ka(doc: WordHTML, ka: str) -> tuple[Json, list[Json]]:
         end = index + 1
         while end < len(doc.blocks) and doc.blocks[end].tag not in {"h1", "h2", "h3"}:
             end += 1
-        units.append(parse_unit(heading, doc.blocks[index + 1 : end], issues))
+        units.append(
+            parse_unit(
+                heading, doc.blocks[index + 1 : end], issues, known_kus=known_kus
+            )
+        )
     result: Json = {
         "curriculum_id": "cs2023",
         "id": ka,

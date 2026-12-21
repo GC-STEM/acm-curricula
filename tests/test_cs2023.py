@@ -50,6 +50,22 @@ class ParserTests(unittest.TestCase):
         self.assertIs(rows[0][0], rows[1][0])
         self.assertEqual(rows[1][1].text, "B")
 
+    def test_cross_references_require_report_ku_headings(self) -> None:
+        html = b"""<html><body><h3>AI-Test: Synthetic example</h3>
+        <p>CS Core:</p><p>1. AI-powered and ML-powered tools, DALL-E, NP-Complete, and SDF-Practices (See also: XX-Unknown)</p></body></html>"""
+        doc = read_html(html)
+        issues = []
+        data = parse_unit(
+            doc.blocks[0],
+            doc.blocks[1:],
+            issues,
+            known_kus={"AI-Test", "SDF-Practices"},
+        )
+        self.assertEqual(data["topics"][0]["cross_references"], ["SDF-Practices"])
+        self.assertIn("AI-powered and ML-powered", data["topics"][0]["text"])
+        self.assertIn("XX-Unknown", data["topics"][0]["text"])
+        self.assertEqual([i["code"] for i in issues], ["unrecognized-cross-reference"])
+
     def test_guarded_patch(self) -> None:
         target = {"items": [{"value": None}]}
         apply_patch(
@@ -159,6 +175,16 @@ class ParserTests(unittest.TestCase):
         )
         self.assertEqual(semantic_errors(result, metadata), [])
         self.assertTrue(any(i["code"] == "ambiguous-skill-row" for i in issues))
+        refs = {
+            ref
+            for unit in result["knowledge_units"]
+            for topic in unit["topics"]
+            for ref in topic["cross_references"]
+        }
+        self.assertFalse(refs & {"MDP-solving", "MDP-based", "DALL-E", "ACT-R"})
+        self.assertIn("AI-Probability", refs)
+        self.assertIn("AL-Foundational", refs)
+        self.assertEqual(len(issues), 43)
 
     @unittest.skipUnless(
         os.getenv("CS2023_HTML"), "Set CS2023_HTML to test against the official source"
@@ -194,6 +220,15 @@ class ParserTests(unittest.TestCase):
                     self.assertTrue(
                         any(i["code"] == "hour-table-reconciliation" for i in issues)
                     )
+                    tool_topic = next(
+                        topic
+                        for unit in units
+                        for topic in unit["topics"]
+                        if topic["id"] == "SE-Tools:7"
+                    )
+                    self.assertIn("ML-powered", tool_topic["text"])
+                    self.assertEqual(tool_topic["cross_references"], ["SDF-Practices"])
+                    self.assertEqual(len(issues), 42)
                 if ka == "MSF":
                     self.assertTrue(any(u["id"] == "MSF-Calculus" for u in units))
                     self.assertTrue(
@@ -232,6 +267,15 @@ class ParserTests(unittest.TestCase):
                     self.assertTrue(
                         any(i["code"] == "compound-skill-row" for i in issues)
                     )
+                    refs = {
+                        ref
+                        for unit in units
+                        for topic in unit["topics"]
+                        for ref in topic["cross_references"]
+                    }
+                    self.assertFalse(refs & {"NP-Complete", "NP-C"})
+                    self.assertIn("MSF-Discrete", refs)
+                    self.assertEqual(len(issues), 142)
 
 
 if __name__ == "__main__":

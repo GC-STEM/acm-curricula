@@ -17,6 +17,14 @@ leaf `outcome`; do not count a group label as an assessable learning outcome.
 A heading consisting only of a KU code retains `source_heading` separately
 from its locally normalized display title.
 
+Body of Knowledge `cross_references` link only to actual KU headings in the
+endorsed report, including KAs not yet collected. Ordinary hyphenated
+technical terms are not KU identifiers, and remain unaltered in source
+text. Explicit references without a matching KU heading generate a review
+item rather than an inferred correction. References present only in the
+detailed table remain in the separate table evidence; they are not
+attributed to the Body of Knowledge.
+
 Skill levels are sourced from the separate detailed table and retain row
 evidence. `skill_coverage=direct_table` matches an explicitly identified
 source row; `parent_table` signals only that an ancestor appears, without
@@ -52,8 +60,10 @@ AI's benchmark: 12 allocated CS Core, 4 shared, 16 gross, and 18 KA Core.
 AL contains compound cross-KU skill rows and detailed CS-only allocations;
 MSF includes combined CS/KA ranges. The approved MSF ledger reconciles
 these to the explicit overview allocations without treating either endpoint
-as a separately additive hour value; SE has nonmatching allocated and
-shared-hour bases in different tables. These are reviewable source issues,
+as a separately additive hour value; SE has nonmatching KA Core allocations
+in different tables. Its approved ledger documents the overview basis
+(21 allocated, four shared) and preserves the conflicting detailed
+scalar subtotal of 23. These are reviewable source issues,
 not evidence of malformed JSON. A blank source cell is not numeric zero.
 
 Each source locator has a source ID, one-based physical line number and

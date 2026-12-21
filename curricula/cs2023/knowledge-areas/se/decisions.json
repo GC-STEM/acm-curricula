@@ -1,5 +1,92 @@
 {
   "schema_version": "1.0.0",
-  "source_sha256": null,
-  "decisions": []
+  "source_sha256": "8fc7212255af71eb4458122ccb8a93052601e6a2fff59d7c2f4e2db18081b72e",
+  "decisions": [
+    {
+      "id": "SE-2026-12-21-01",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Manual comparison confirmed 27 editorial differences or omissions of Body of Knowledge cross-references, without changing source topic meaning. Retain canonical body wording, classification, and verified source cross-references and preserve the separate detailed table wording and row-level skill evidence. No source-data patch is warranted.",
+      "source_locator": "cs2023-html: SE Body of Knowledge and detailed Table of Core Topics; exact table lines in issue_ids.",
+      "issue_ids": [
+        "topic-wording-difference:SE-Teamwork:2:131315",
+        "topic-wording-difference:SE-Teamwork:3:131322",
+        "topic-wording-difference:SE-Teamwork:4:131328",
+        "topic-wording-difference:SE-Teamwork:6:131341",
+        "topic-wording-difference:SE-Teamwork:7:131392",
+        "topic-wording-difference:SE-Tools:1:131446",
+        "topic-wording-difference:SE-Tools:2:131485",
+        "topic-wording-difference:SE-Tools:3:131491",
+        "topic-wording-difference:SE-Tools:4:131498",
+        "topic-wording-difference:SE-Tools:5:131504",
+        "topic-wording-difference:SE-Tools:6:131511",
+        "topic-wording-difference:SE-Requirements:1:131575",
+        "topic-wording-difference:SE-Requirements:2:131581",
+        "topic-wording-difference:SE-Requirements:3:131587",
+        "topic-wording-difference:SE-Requirements:4:131592",
+        "topic-wording-difference:SE-Requirements:6:131604",
+        "topic-wording-difference:SE-Design:1:131659",
+        "topic-wording-difference:SE-Design:2:131664",
+        "topic-wording-difference:SE-Design:3:131669",
+        "topic-wording-difference:SE-Design:4:131675",
+        "topic-wording-difference:SE-Design:8:131729",
+        "topic-wording-difference:SE-Construction:1:131770",
+        "topic-wording-difference:SE-Construction:2:131775",
+        "topic-wording-difference:SE-Construction:3:131811",
+        "topic-wording-difference:SE-Construction:5:131821",
+        "topic-wording-difference:SE-Construction:7:131831",
+        "topic-wording-difference:SE-Reliability:6:132061"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "SE-2026-12-21-02",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Retain the additional source-body detail in the 11 topics that are abbreviated in the detailed table. In particular, retain AI-assisted programming tools within SE-Tools:7 and ethical considerations in SE-Requirements:5, and preserve the source descriptions of team processes, coding techniques, test-code style and reliability. The unusual leading question marks in SE-Reliability:3 occur in both source representations and remain as printed. Table-level skill evidence does not imply a separately assigned recommendation for each omitted detail. Preserve both wordings and no source-data patch is warranted.",
+      "source_locator": "cs2023-html: SE Body of Knowledge and detailed table; SE-Tools:7 line 116687, SE-Requirements:5 line 116798, SE-Reliability:3 line 118095; exact table lines in issue_ids.",
+      "issue_ids": [
+        "topic-wording-difference:SE-Teamwork:1:131309",
+        "topic-wording-difference:SE-Teamwork:5:131335",
+        "topic-wording-difference:SE-Teamwork:8:131399",
+        "topic-wording-difference:SE-Tools:7:131518",
+        "topic-wording-difference:SE-Requirements:5:131598",
+        "topic-wording-difference:SE-Construction:4:131816",
+        "topic-wording-difference:SE-Validation:2:131874",
+        "topic-wording-difference:SE-Validation:5:131889",
+        "topic-wording-difference:SE-Refactoring:1:131980",
+        "topic-wording-difference:SE-Reliability:1:132031",
+        "topic-wording-difference:SE-Reliability:3:132042"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "SE-2026-12-21-03",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "The detailed table alone refers from SE-Validation:7 to SDF, from SE-Reliability:2 to SEP, and from SE-Reliability:4 to SF/Reliability Through Redundancy. Retain these references in the explicitly separate table-source evidence and raw core-topic rows, not the Body of Knowledge cross-reference list. Do not invent a more specific target or silently assign table evidence to the body.",
+      "source_locator": "cs2023-html: detailed table topic lines 131931, 132036, and 132048.",
+      "issue_ids": [
+        "topic-wording-difference:SE-Validation:7:131931",
+        "topic-wording-difference:SE-Reliability:2:132036",
+        "topic-wording-difference:SE-Reliability:4:132048"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "SE-2026-12-21-04",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "The official overview allocates 21 KA Core hours and identifies four additional shared KA Core hours (25 gross), while the detailed table's scalar values total 23. Specifically, Software Verification and Validation differs 3 versus 4, Refactoring and Code Evolution differs 2 versus 1, and Software Reliability differs 2 versus 4. Use the explicit overview allocations for curriculum calculations; retain the conflicting detailed scalar values and reconciliation discrepancy unchanged. The 6 allocated CS Core hours reconcile, with 9 additional shared CS Core hours (15 gross). These are documented source inconsistencies, not a reason to invent corrected hours.",
+      "source_locator": "cs2023-html: overview lines 116334, 116356, 116378, 116423; detailed hour cells 131961, 132013, 132081. cs2023-publication: printed pages 239-240 and 330, https://ieeecs-media.computer.org/media/education/reports/CS2023.pdf.",
+      "issue_ids": [
+        "hour-table-reconciliation:SE:ka_core:115951"
+      ],
+      "action": "accept_source",
+      "patches": []
+    }
+  ]
 }
