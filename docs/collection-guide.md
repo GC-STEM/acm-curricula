@@ -31,11 +31,24 @@ entries. Do not edit any generated JSON. Each decision includes:
 - A unique decision ID, reviewer, date, rationale and source locator.
 - One or more exact review issue IDs from the current generated queue.
 - `accept_source` to keep the extracted value (including an omitted value),
-  or `patch` to make an explicit, guarded change.
+  `patch` to make an explicit, guarded change, or `align_table` to reconstruct
+  manual detailed-table associations from the pinned source.
 - `patches`: for `accept_source`, use an empty array. For a patch, use JSON
   Pointers with `replace`, `add`, or `remove`. Replace and remove require
   the original `expected` value; add is only allowed for an absent object
   key or appending to a list (`/-`).
+
+For `align_table`, leave `patches` empty and provide `alignments` with each
+affected `row_id` and its complete approved list of `links`. Every link names
+an existing body `topic_id`, exact `topic_lines` in the table's topic cell,
+and exact `skill_lines` in that row's skill cell. Leave `skill_lines` empty
+when the source provides no clear recommendation for the linked entry.
+Several links can share a source paragraph or a group-level skill label.
+The collector verifies locators and core tiers, replaces prior associations
+for those rows, retains all raw cells, and recalculates coverage without
+inventing skill values or copying publisher text into the tracked ledger.
+Unknown body recommendations remain empty. See the approved AL ledger
+for an example with clustered and renumbered table entries.
 
 Example for a synthetic wording discrepancy (replace all placeholders with
 actual queue values and reviewer details):

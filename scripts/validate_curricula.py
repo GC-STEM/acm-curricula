@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from parsers.cs2023 import skill_names
+
 Json = dict[str, Any]
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,6 +47,7 @@ def semantic_errors(data: Json, metadata: Json) -> list[str]:
     groups = {g["id"]: g for g in data["hour_groups"]}
     if len(groups) != len(data["hour_groups"]):
         errors.append("Duplicate hour-group IDs")
+    rows = {row["id"]: row for row in data.get("core_topic_rows", [])}
     for topic in topics.values():
         parent = topic["parent_id"]
         if parent and (parent not in topics or topics[parent]["core"] != topic["core"]):
@@ -55,6 +58,49 @@ def semantic_errors(data: Json, metadata: Json) -> list[str]:
             group = groups.get(evidence["hours_group_id"])
             if group is None or topic["id"] not in group["topic_ids"]:
                 errors.append(f"Invalid skill evidence hour group: {topic['id']}")
+            if "topic_source_lines" in evidence or "skill_source_lines" in evidence:
+                row = rows.get(evidence.get("row_id"))
+                topic_lines = evidence.get("topic_source_lines", [])
+                skill_lines = evidence.get("skill_source_lines")
+                if (
+                    row is None
+                    or len(row["cells"]) != 5
+                    or not topic_lines
+                    or skill_lines is None
+                    or topic["id"] not in row["linked_topic_ids"]
+                    or row.get("hours_group_id") != evidence["hours_group_id"]
+                ):
+                    errors.append(f"Invalid manual alignment evidence: {topic['id']}")
+                else:
+                    topic_paragraphs = {
+                        p["line"]: p["text"]
+                        for p in row["cells"][1]["paragraphs"]
+                        if p["text"]
+                    }
+                    skill_paragraphs = {
+                        p["line"]: p["text"]
+                        for p in row["cells"][2]["paragraphs"]
+                        if p["text"]
+                    }
+                    if not set(topic_lines) <= set(topic_paragraphs) or not set(
+                        skill_lines
+                    ) <= set(skill_paragraphs):
+                        errors.append(
+                            f"Unresolved manual alignment locator: {topic['id']}"
+                        )
+                    else:
+                        skill_raw = " ".join(skill_paragraphs[n] for n in skill_lines)
+                        if (
+                            evidence["table_text"]
+                            != " ".join(topic_paragraphs[n] for n in topic_lines)
+                            or evidence["skill_raw"] != skill_raw
+                            or evidence["location"]["line"] != topic_lines[0]
+                            or set(evidence["skill_levels"])
+                            != set(skill_names(skill_raw))
+                        ):
+                            errors.append(
+                                f"Manual alignment differs from pinned source cells: {topic['id']}"
+                            )
             if evidence.get("table_core") == "cs_ka_core":
                 mixed = True
                 scoped = evidence.get("skill_levels_by_core")
@@ -84,7 +130,6 @@ def semantic_errors(data: Json, metadata: Json) -> list[str]:
                 errors.append(
                     f"Topic skill levels must match its source evidence: {topic['id']}"
                 )
-    rows = {row["id"]: row for row in data.get("core_topic_rows", [])}
     if len(rows) != len(data.get("core_topic_rows", [])):
         errors.append("Duplicate detailed table row IDs")
     for group in groups.values():

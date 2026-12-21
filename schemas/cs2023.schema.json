@@ -264,6 +264,25 @@
                           "ka_core"
                         ],
                         "additionalProperties": false
+                      },
+                      "topic_source_lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "uniqueItems": true,
+                        "minItems": 1,
+                        "description": "Pinned HTML topic paragraph locators selected in an approved table alignment."
+                      },
+                      "skill_source_lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "uniqueItems": true,
+                        "description": "Pinned HTML skill paragraph locators selected in an approved table alignment; empty when no explicit level is established."
                       }
                     },
                     "required": [

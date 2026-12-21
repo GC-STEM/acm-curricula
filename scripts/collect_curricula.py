@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 from urllib.request import Request, urlopen
 
-from parsers.cs2023 import parse_catalog, parse_ka, read_html
+from parsers.cs2023 import parse_catalog, parse_ka, read_html, skill_names
 from validate_curricula import semantic_errors
 
 Json = dict[str, Any]
@@ -66,6 +66,136 @@ def apply_patch(root: Json, patch: Json) -> None:
         raise ValueError(f"Unknown patch operation {patch['op']!r}")
 
 
+def apply_table_alignments(data: Json, alignments: list[Json]) -> None:
+    """Rebuild manually aligned source-row evidence from pinned paragraph locators."""
+    topics = {
+        topic["id"]: topic
+        for unit in data["knowledge_units"]
+        for topic in unit["topics"]
+    }
+    rows = {row["id"]: row for row in data["core_topic_rows"]}
+    groups = {group["id"]: group for group in data["hour_groups"]}
+    seen_rows: set[str] = set()
+    affected_groups: set[str] = set()
+    for alignment in alignments:
+        row_id = alignment["row_id"]
+        if row_id in seen_rows or row_id not in rows:
+            raise ValueError(f"Unknown or repeated alignment row: {row_id}")
+        seen_rows.add(row_id)
+        row = rows[row_id]
+        if len(row["cells"]) != 5:
+            raise ValueError(f"Unexpected source cells: {row_id}")
+        group = groups[row["hours_group_id"]]
+        core = {"CS": "cs_core", "KA": "ka_core"}.get(row["cells"][3]["text"])
+        if core is None or group["core"] != core:
+            raise ValueError(
+                f"Manual alignment requires an unambiguous core tier: {row_id}"
+            )
+        affected_groups.add(group["id"])
+        topic_paragraphs = {
+            p["line"]: p["text"] for p in row["cells"][1]["paragraphs"] if p["text"]
+        }
+        skill_paragraphs = {
+            p["line"]: p["text"] for p in row["cells"][2]["paragraphs"] if p["text"]
+        }
+        for topic in topics.values():
+            topic["skill_evidence"] = [
+                e for e in topic["skill_evidence"] if e.get("row_id") != row_id
+            ]
+        row["linked_topic_ids"] = []
+        covered: set[int] = set()
+        seen_entries: set[tuple[str, tuple[int, ...]]] = set()
+        for link in alignment["links"]:
+            topic = topics.get(link["topic_id"])
+            if (
+                topic is None
+                or topic["core"] != core
+                or topic["id"].split(":", 1)[0] not in group["ku_ids"]
+            ):
+                raise ValueError(
+                    f"Invalid manual topic/core association: {link['topic_id']}"
+                )
+            topic_lines = link["topic_lines"]
+            skill_lines = link["skill_lines"]
+            key = (topic["id"], tuple(topic_lines))
+            if (
+                not topic_lines
+                or len(set(topic_lines)) != len(topic_lines)
+                or len(set(skill_lines)) != len(skill_lines)
+                or key in seen_entries
+                or any(line not in topic_paragraphs for line in topic_lines)
+                or any(line not in skill_paragraphs for line in skill_lines)
+            ):
+                raise ValueError(
+                    f"Invalid or repeated source paragraph locator: {row_id}"
+                )
+            seen_entries.add(key)
+            covered.update(topic_lines)
+            skill_raw = " ".join(skill_paragraphs[line] for line in skill_lines)
+            if any(not skill_names(skill_paragraphs[line]) for line in skill_lines):
+                raise ValueError(
+                    f"Selected source paragraph lacks a skill label: {row_id}"
+                )
+            evidence: Json = {
+                "location": {
+                    **row["location"],
+                    "line": topic_lines[0],
+                    "anchor": None,
+                },
+                "skill_levels": skill_names(skill_raw),
+                "hours_group_id": group["id"],
+                "table_text": " ".join(topic_paragraphs[line] for line in topic_lines),
+                "scope": "table_row",
+                "row_id": row_id,
+                "table_core": core,
+                "skill_raw": skill_raw,
+                "topic_source_lines": topic_lines,
+                "skill_source_lines": skill_lines,
+            }
+            topic["skill_evidence"].append(evidence)
+            if topic["id"] not in row["linked_topic_ids"]:
+                row["linked_topic_ids"].append(topic["id"])
+        row["mapping_status"] = (
+            "linked"
+            if covered and covered == set(topic_paragraphs)
+            else "partial"
+            if covered
+            else "unresolved"
+        )
+    for group_id in affected_groups:
+        group = groups[group_id]
+        group_rows = [rows[row_id] for row_id in group["row_ids"]]
+        group["topic_ids"] = list(
+            dict.fromkeys(t for row in group_rows for t in row["linked_topic_ids"])
+        )
+        group["mapping_status"] = (
+            "linked"
+            if all(row["mapping_status"] == "linked" for row in group_rows)
+            else "partial"
+            if group["topic_ids"]
+            else "unresolved"
+        )
+    # Canonical levels are unions of retained source-row evidence only.
+    # An ancestor's recommendation is contextual evidence, never inherited.
+    for topic in topics.values():
+        topic["skill_levels"] = sorted(
+            {level for e in topic["skill_evidence"] for level in e["skill_levels"]}
+        )
+    for topic in topics.values():
+        parent = topics.get(topic["parent_id"])
+        while parent and not parent["skill_levels"]:
+            parent = topics.get(parent["parent_id"])
+        topic["skill_coverage"] = (
+            "direct_table"
+            if topic["skill_levels"]
+            else "parent_table"
+            if parent
+            else "unmatched"
+            if topic["core"] in {"cs_core", "ka_core"}
+            else "not_applicable"
+        )
+
+
 def apply_decisions(
     data: Json, issues: list[Json], decisions: Json, source_hash: str
 ) -> list[Json]:
@@ -100,12 +230,21 @@ def apply_decisions(
             )
         action = decision.get("action")
         patches = decision.get("patches", [])
+        alignments = decision.get("alignments", [])
         if action == "patch" and not patches:
             raise ValueError("Patch decision must provide at least one guarded patch")
         if action == "accept_source" and patches:
             raise ValueError("Accept-source decision cannot modify source-derived data")
-        if action not in {"patch", "accept_source"}:
+        if action == "align_table" and (patches or not alignments):
+            raise ValueError(
+                "Table-alignment decision needs source locators and no patches"
+            )
+        if action != "align_table" and alignments:
+            raise ValueError("Only a table-alignment decision may specify alignments")
+        if action not in {"patch", "accept_source", "align_table"}:
             raise ValueError(f"Unknown decision action {action!r}")
+        if action == "align_table":
+            apply_table_alignments(data, alignments)
         for patch in patches:
             apply_patch(data, patch)
         for target in targets:

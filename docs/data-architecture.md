@@ -58,6 +58,18 @@ subtotal, raw numeric component subtotal and the comparison basis.
 
 AI's benchmark: 12 allocated CS Core, 4 shared, 16 gross, and 18 KA Core.
 AL contains compound cross-KU skill rows and detailed CS-only allocations;
+the approved AL alignment uses pinned topic and skill paragraph locators in
+the decision ledger, reconstructs the original source evidence locally, and
+does not treat a group recommendation as independently assigned to each
+topic. It recovers explicit source row evidence for 69 of 90 CS Core topics,
+with 12 parent-context and nine unmatched topics. All 38 KA Core topics
+have unspecified source skill levels; AL-SEP is included in SEP hours.
+AL's overview allocates 32 CS Core and 32 KA Core hours. Its source prose
+specifies nine additional CS Core hours counted in SDF and three in MSF;
+these are recorded as shared in AL-Foundational and the KU-derived gross
+reconciliation (44 CS Core hours), without changing the raw overview totals.
+The detailed numeric components total 40 and remain non-comparable.
+
 MSF includes combined CS/KA ranges. The approved MSF ledger reconciles
 these to the explicit overview allocations without treating either endpoint
 as a separately additive hour value; SE has nonmatching KA Core allocations

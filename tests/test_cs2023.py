@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from collect_curricula import apply_decisions, apply_patch
+from collect_curricula import apply_decisions, apply_patch, apply_table_alignments
 from parsers.cs2023 import (
     classification,
     expand_rows,
@@ -83,6 +85,78 @@ class ParserTests(unittest.TestCase):
                     "value": 2,
                 },
             )
+
+    def test_source_line_alignment(self) -> None:
+        source = {"source_id": "synthetic", "line": 10, "anchor": None}
+        first = {
+            "id": "AL-Test:1",
+            "core": "cs_core",
+            "parent_id": None,
+            "skill_levels": ["Evaluate"],
+            "skill_evidence": [{"row_id": "row", "skill_levels": ["Evaluate"]}],
+        }
+        second = {
+            "id": "AL-Test:2",
+            "core": "cs_core",
+            "parent_id": None,
+            "skill_levels": [],
+            "skill_evidence": [],
+        }
+        row = {
+            "id": "row",
+            "hours_group_id": "hours",
+            "location": source,
+            "cells": [
+                {"text": "AL-Test"},
+                {"paragraphs": [{"line": 11, "text": "Second"}]},
+                {"paragraphs": [{"line": 13, "text": "Apply"}]},
+                {"text": "CS"},
+                {"text": "1"},
+            ],
+            "linked_topic_ids": ["AL-Test:1"],
+        }
+        group = {
+            "id": "hours",
+            "ku_ids": ["AL-Test"],
+            "core": "cs_core",
+            "row_ids": ["row"],
+            "topic_ids": ["AL-Test:1"],
+        }
+        data = {
+            "knowledge_units": [{"topics": [first, second]}],
+            "core_topic_rows": [row],
+            "hour_groups": [group],
+        }
+        alignment = {
+            "row_id": "row",
+            "links": [
+                {
+                    "topic_id": "AL-Test:2",
+                    "topic_lines": [11],
+                    "skill_lines": [13],
+                }
+            ],
+        }
+        apply_table_alignments(data, [alignment])
+        self.assertEqual(first["skill_levels"], [])
+        self.assertEqual(first["skill_coverage"], "unmatched")
+        self.assertEqual(second["skill_levels"], ["Apply"])
+        self.assertEqual(second["skill_evidence"][0]["skill_raw"], "Apply")
+        self.assertEqual(second["skill_evidence"][0]["skill_source_lines"], [13])
+        self.assertEqual(row["linked_topic_ids"], ["AL-Test:2"])
+        self.assertEqual(group["topic_ids"], ["AL-Test:2"])
+        invalid_alignment = {
+            "row_id": "row",
+            "links": [
+                {
+                    "topic_id": "AL-Test:2",
+                    "topic_lines": [11],
+                    "skill_lines": [999],
+                }
+            ],
+        }
+        with self.assertRaises(ValueError):
+            apply_table_alignments(data, [invalid_alignment])
 
     def test_decision_fingerprint(self) -> None:
         with self.assertRaises(ValueError):
@@ -276,6 +350,54 @@ class ParserTests(unittest.TestCase):
                     self.assertFalse(refs & {"NP-Complete", "NP-C"})
                     self.assertIn("MSF-Discrete", refs)
                     self.assertEqual(len(issues), 142)
+
+    @unittest.skipUnless(
+        os.getenv("CS2023_HTML"), "Set CS2023_HTML to test against the official source"
+    )
+    def test_approved_al_alignment(self) -> None:
+        raw = Path(os.environ["CS2023_HTML"]).read_bytes()
+        doc = read_html(raw)
+        metadata = parse_catalog(doc)
+        data, issues = parse_ka(doc, "AL")
+        ledger = json.loads(
+            (
+                Path(__file__).resolve().parents[1]
+                / "curricula/cs2023/knowledge-areas/al/decisions.json"
+            ).read_text(encoding="utf-8-sig")
+        )
+        if not ledger["decisions"]:
+            self.skipTest("AL decision ledger not yet populated")
+        for item in issues:
+            item["status"] = "open"
+        apply_decisions(data, issues, ledger, hashlib.sha256(raw).hexdigest())
+        self.assertTrue(all(item["status"] == "resolved" for item in issues))
+        self.assertEqual(semantic_errors(data, metadata), [])
+        topics = {t["id"]: t for u in data["knowledge_units"] for t in u["topics"]}
+        self.assertEqual(topics["AL-Foundational:11.a"]["skill_levels"], ["Apply"])
+        self.assertIn("Evaluate", topics["AL-Complexity:2.b.iii"]["skill_levels"])
+        self.assertEqual(topics["AL-Strategies:1.a"]["skill_levels"], ["Explain"])
+        self.assertEqual(topics["AL-Foundational:2"]["skill_levels"], [])
+        self.assertEqual(topics["AL-Models:2.c"]["skill_levels"], ["Explain"])
+        self.assertEqual(topics["AL-Models:6.a"]["skill_levels"], ["Explain"])
+        self.assertEqual(topics["AL-SEP:3"]["skill_levels"], [])
+        self.assertIn(
+            "Sustainability", topics["AL-SEP:7"]["skill_evidence"][0]["table_text"]
+        )
+        self.assertTrue(
+            all(
+                not t["skill_levels"] for t in topics.values() if t["core"] == "ka_core"
+            )
+        )
+        self.assertEqual(
+            sum(
+                t["core"] == "cs_core" and t["skill_coverage"] == "direct_table"
+                for t in topics.values()
+            ),
+            69,
+        )
+        self.assertEqual(data["hour_reconciliation"]["cs_core"]["overview_gross"], 44)
+        self.assertEqual(data["core_hours"]["allocated_cs_core"], 32)
+        self.assertEqual(data["core_hours"]["ka_core"], 32)
 
 
 if __name__ == "__main__":

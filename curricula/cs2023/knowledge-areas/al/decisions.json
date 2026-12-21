@@ -1,5 +1,1102 @@
 {
   "schema_version": "1.0.0",
-  "source_sha256": null,
-  "decisions": []
+  "source_sha256": "8fc7212255af71eb4458122ccb8a93052601e6a2fff59d7c2f4e2db18081b72e",
+  "decisions": [
+    {
+      "id": "AL-2026-12-21-01",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Accept the three Foundational body/title wording differences and the Complexity title variant. Retain all publisher wording, existing cross-references, raw overview titles, and the source-anchor association; no data patch is warranted.",
+      "source_locator": "cs2023-html: overview anchor line 91922 and detailed topic lines 129164, 129166, 129168.",
+      "issue_ids": [
+        "hour-title-variant:AL-Complexity:91922",
+        "topic-wording-difference:AL-Foundational:1:129164",
+        "topic-wording-difference:AL-Foundational:3:129166",
+        "topic-wording-difference:AL-Foundational:10:129168"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "AL-2026-12-21-02",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "Manually align clustered CS Core table entries to the corresponding original body topic IDs using topic meaning, printed KU grouping, source paragraph locators and explicit skill-column alignment. Preserve each raw cell, including the blank skill column for the array cluster. Reuse a skill paragraph across listed entries only as shared row-group evidence; do not infer individual LO proficiency or inherit parent skills. Correct the two merged AL-Models entries and unnumbered invariants line; correct the AL-SEP numbering shift by meaning, leaving anonymity without an independently specified recommendation. Preserve body wording, numbering, classifications and cross-references. Remaining unmatched or parent-only CS Core topics retain empty skill lists because no direct source recommendation is established. All references and selected skill paragraphs are reconstructed from the source, not embedded source text.",
+      "source_locator": "cs2023-html: AL detailed table rows 128549\u2013129645, selected exact topic and skill paragraph lines in alignments; cs2023-publication: printed pages 319\u2013321, https://ieeecs-media.computer.org/media/education/reports/CS2023.pdf#page=319.",
+      "issue_ids": [
+        "compound-skill-row:AL:row:128549:128549",
+        "compound-skill-row:AL:row:128595:128595",
+        "compound-skill-row:AL:row:128640:128640",
+        "compound-skill-row:AL:row:128687:128687",
+        "compound-skill-row:AL:row:128742:128742",
+        "compound-skill-row:AL:row:128796:128796",
+        "compound-skill-row:AL:row:128859:128859",
+        "compound-skill-row:AL:row:128917:128917",
+        "compound-skill-row:AL:row:128995:128995",
+        "compound-skill-row:AL:row:129078:129078",
+        "compound-skill-row:AL:row:129228:129228",
+        "compound-skill-row:AL:row:129385:129385",
+        "topic-wording-difference:AL-Models:1.a:129529",
+        "topic-wording-difference:AL-Models:2.a:129531",
+        "topic-wording-difference:AL-Models:1.b:129534",
+        "topic-wording-difference:AL-Models:2.b:129535",
+        "topic-wording-difference:AL-Models:2.d:129538",
+        "topic-wording-difference:AL-Models:1.c:129541",
+        "topic-wording-difference:AL-Models:2:129545",
+        "topic-wording-difference:AL-Models:4:129547",
+        "unparsed-skill-topic:AL-Models:129551",
+        "topic-wording-difference:AL-SEP:2:129651",
+        "topic-wording-difference:AL-SEP:3:129653",
+        "topic-wording-difference:AL-SEP:4:129655",
+        "topic-wording-difference:AL-SEP:5:129656",
+        "topic-wording-difference:AL-SEP:6:129658",
+        "missing-skill:AL-Foundational:2:92037",
+        "missing-skill:AL-Foundational:2.a:92042",
+        "missing-skill:AL-Foundational:2.b:92047",
+        "missing-skill:AL-Foundational:4:92057",
+        "missing-skill:AL-Foundational:4.a:92061",
+        "missing-skill:AL-Foundational:5:92065",
+        "missing-skill:AL-Foundational:6:92069",
+        "missing-skill:AL-Foundational:6.a:92073",
+        "missing-skill:AL-Foundational:7:92077",
+        "missing-skill:AL-Foundational:7.a:92081",
+        "missing-skill:AL-Foundational:8:92086",
+        "missing-skill:AL-Foundational:8.a:92092",
+        "missing-skill:AL-Foundational:9:92096",
+        "missing-skill:AL-Foundational:9.a:92101",
+        "missing-skill:AL-Foundational:9.b:92106",
+        "missing-skill:AL-Foundational:11:92115",
+        "missing-skill:AL-Foundational:11.a:92119",
+        "missing-skill:AL-Foundational:11.b:92124",
+        "missing-skill:AL-Foundational:11.c:92129",
+        "missing-skill:AL-Foundational:12:92135",
+        "missing-skill:AL-Foundational:12.a:92139",
+        "missing-skill:AL-Foundational:12.b:92146",
+        "missing-skill:AL-Foundational:13:92153",
+        "missing-skill:AL-Foundational:13.a:92157",
+        "missing-skill:AL-Foundational:13.b:92161",
+        "missing-skill:AL-Strategies:1:92359",
+        "missing-skill:AL-Strategies:1.a:92363",
+        "missing-skill:AL-Strategies:1.b:92368",
+        "missing-skill:AL-Strategies:1.b.i:92372",
+        "missing-skill:AL-Strategies:1.b.ii:92379",
+        "missing-skill:AL-Strategies:1.b.iii:92385",
+        "missing-skill:AL-Strategies:1.c:92391",
+        "missing-skill:AL-Strategies:1.d:92396",
+        "missing-skill:AL-Strategies:1.e:92400",
+        "missing-skill:AL-Strategies:1.e.i:92404",
+        "missing-skill:AL-Strategies:1.e.ii:92411",
+        "missing-skill:AL-Strategies:1.e.iii:92417",
+        "missing-skill:AL-Strategies:1.e.iv:92424",
+        "missing-skill:AL-Strategies:1.f:92431",
+        "missing-skill:AL-Strategies:2:92435",
+        "missing-skill:AL-Strategies:3:92440",
+        "missing-skill:AL-Complexity:1:92537",
+        "missing-skill:AL-Complexity:1.a:92541",
+        "missing-skill:AL-Complexity:1.b:92546",
+        "missing-skill:AL-Complexity:1.c:92550",
+        "missing-skill:AL-Complexity:1.d:92554",
+        "missing-skill:AL-Complexity:2:92558",
+        "missing-skill:AL-Complexity:2.a:92563",
+        "missing-skill:AL-Complexity:2.b:92567",
+        "missing-skill:AL-Complexity:2.b.i:92572",
+        "missing-skill:AL-Complexity:2.b.ii:92581",
+        "missing-skill:AL-Complexity:2.b.iii:92590",
+        "missing-skill:AL-Complexity:2.b.iv:92599",
+        "missing-skill:AL-Complexity:2.b.v:92609",
+        "missing-skill:AL-Complexity:2.b.vi:92619",
+        "missing-skill:AL-Complexity:2.b.vii:92630",
+        "missing-skill:AL-Complexity:2.b.viii:92640",
+        "missing-skill:AL-Complexity:3:92649",
+        "missing-skill:AL-Complexity:4:92653",
+        "missing-skill:AL-Complexity:4.a:92657",
+        "missing-skill:AL-Complexity:4.b:92661",
+        "missing-skill:AL-Complexity:4.c:92665",
+        "missing-skill:AL-Complexity:5:92669",
+        "missing-skill:AL-Models:3:92900",
+        "missing-skill:AL-SEP:7:93239"
+      ],
+      "action": "align_table",
+      "patches": [],
+      "alignments": [
+        {
+          "row_id": "AL:row:128549",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:2",
+              "topic_lines": [
+                128553
+              ],
+              "skill_lines": []
+            },
+            {
+              "topic_id": "AL-Foundational:1",
+              "topic_lines": [
+                128555
+              ],
+              "skill_lines": []
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.i",
+              "topic_lines": [
+                128559
+              ],
+              "skill_lines": []
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128595",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:11.a",
+              "topic_lines": [
+                128599
+              ],
+              "skill_lines": [
+                128611
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.iii",
+              "topic_lines": [
+                128601
+              ],
+              "skill_lines": [
+                128613
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.a",
+              "topic_lines": [
+                128604
+              ],
+              "skill_lines": [
+                128614
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128640",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:12.a",
+              "topic_lines": [
+                128644
+              ],
+              "skill_lines": [
+                128656
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.v",
+              "topic_lines": [
+                128646
+              ],
+              "skill_lines": [
+                128657
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.a",
+              "topic_lines": [
+                128649
+              ],
+              "skill_lines": [
+                128658
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128687",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:11.b",
+              "topic_lines": [
+                128691
+              ],
+              "skill_lines": [
+                128703
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.ii",
+              "topic_lines": [
+                128694
+              ],
+              "skill_lines": [
+                128707
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.b.ii",
+              "topic_lines": [
+                128697
+              ],
+              "skill_lines": [
+                128709
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128742",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:12.b",
+              "topic_lines": [
+                128746
+              ],
+              "skill_lines": [
+                128759
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.iv",
+              "topic_lines": [
+                128749
+              ],
+              "skill_lines": [
+                128761
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.c",
+              "topic_lines": [
+                128752
+              ],
+              "skill_lines": [
+                128763
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128796",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:4",
+              "topic_lines": [
+                128800
+              ],
+              "skill_lines": [
+                128818
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:1",
+              "topic_lines": [
+                128801
+              ],
+              "skill_lines": [
+                128820
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:11.a",
+              "topic_lines": [
+                128804
+              ],
+              "skill_lines": [
+                128822
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.iii",
+              "topic_lines": [
+                128808
+              ],
+              "skill_lines": [
+                128824
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.a",
+              "topic_lines": [
+                128811
+              ],
+              "skill_lines": [
+                128826
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128859",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:5",
+              "topic_lines": [
+                128863
+              ],
+              "skill_lines": [
+                128876,
+                128878
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:1",
+              "topic_lines": [
+                128864
+              ],
+              "skill_lines": [
+                128876,
+                128878
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.i",
+              "topic_lines": [
+                128866
+              ],
+              "skill_lines": []
+            },
+            {
+              "topic_id": "AL-Foundational:6",
+              "topic_lines": [
+                128869
+              ],
+              "skill_lines": [
+                128882,
+                128884
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:1",
+              "topic_lines": [
+                128870
+              ],
+              "skill_lines": [
+                128882,
+                128884
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128917",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:7",
+              "topic_lines": [
+                128921
+              ],
+              "skill_lines": [
+                128936
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:7.a",
+              "topic_lines": [
+                128922
+              ],
+              "skill_lines": [
+                128938
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:1",
+              "topic_lines": [
+                128925
+              ],
+              "skill_lines": [
+                128940
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.i",
+              "topic_lines": [
+                128927
+              ],
+              "skill_lines": [
+                128942
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.f",
+              "topic_lines": [
+                128930
+              ],
+              "skill_lines": [
+                128944
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:128995",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:9",
+              "topic_lines": [
+                128999
+              ],
+              "skill_lines": [
+                129018
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:1",
+              "topic_lines": [
+                129000
+              ],
+              "skill_lines": [
+                129020
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:11.c",
+              "topic_lines": [
+                129002
+              ],
+              "skill_lines": [
+                129022
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.b",
+              "topic_lines": [
+                129004
+              ],
+              "skill_lines": [
+                129024
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:9.b",
+              "topic_lines": [
+                129006
+              ],
+              "skill_lines": [
+                129026
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.e.ii",
+              "topic_lines": [
+                129009
+              ],
+              "skill_lines": [
+                129028
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:129078",
+          "links": [
+            {
+              "topic_id": "AL-Foundational:8",
+              "topic_lines": [
+                129082
+              ],
+              "skill_lines": [
+                129102
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:8.a",
+              "topic_lines": [
+                129086
+              ],
+              "skill_lines": [
+                129106
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:13",
+              "topic_lines": [
+                129089
+              ],
+              "skill_lines": [
+                129110
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:13.a",
+              "topic_lines": [
+                129090
+              ],
+              "skill_lines": [
+                129110
+              ]
+            },
+            {
+              "topic_id": "AL-Foundational:13.b",
+              "topic_lines": [
+                129093
+              ],
+              "skill_lines": [
+                129110
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.d",
+              "topic_lines": [
+                129096
+              ],
+              "skill_lines": [
+                129118
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.e.iv",
+              "topic_lines": [
+                129097
+              ],
+              "skill_lines": [
+                129118
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:129228",
+          "links": [
+            {
+              "topic_id": "AL-Strategies:1",
+              "topic_lines": [
+                129232
+              ],
+              "skill_lines": [
+                129269
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.a",
+              "topic_lines": [
+                129236
+              ],
+              "skill_lines": [
+                129269
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.b",
+              "topic_lines": [
+                129238
+              ],
+              "skill_lines": [
+                129269
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.c",
+              "topic_lines": [
+                129238
+              ],
+              "skill_lines": [
+                129269
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.f",
+              "topic_lines": [
+                129241
+              ],
+              "skill_lines": [
+                129269
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:3",
+              "topic_lines": [
+                129244
+              ],
+              "skill_lines": [
+                129281
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.e",
+              "topic_lines": [
+                129246
+              ],
+              "skill_lines": [
+                129281
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.e.i",
+              "topic_lines": [
+                129247
+              ],
+              "skill_lines": [
+                129281
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.e.iii",
+              "topic_lines": [
+                129251
+              ],
+              "skill_lines": [
+                129281
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:2",
+              "topic_lines": [
+                129256,
+                129258
+              ],
+              "skill_lines": [
+                129289
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.e.iv",
+              "topic_lines": [
+                129261,
+                129262
+              ],
+              "skill_lines": [
+                129293
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:129385",
+          "links": [
+            {
+              "topic_id": "AL-Complexity:1",
+              "topic_lines": [
+                129389
+              ],
+              "skill_lines": [
+                129429
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2",
+              "topic_lines": [
+                129391
+              ],
+              "skill_lines": [
+                129431
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.a",
+              "topic_lines": [
+                129393
+              ],
+              "skill_lines": [
+                129431
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b",
+              "topic_lines": [
+                129395
+              ],
+              "skill_lines": [
+                129437
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:4",
+              "topic_lines": [
+                129404
+              ],
+              "skill_lines": [
+                129443
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:4.a",
+              "topic_lines": [
+                129406
+              ],
+              "skill_lines": [
+                129443
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:4.b",
+              "topic_lines": [
+                129408
+              ],
+              "skill_lines": [
+                129443
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:4.c",
+              "topic_lines": [
+                129412
+              ],
+              "skill_lines": [
+                129443
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.a",
+              "topic_lines": [
+                129414
+              ],
+              "skill_lines": [
+                129453
+              ]
+            },
+            {
+              "topic_id": "AL-Strategies:1.e.iv",
+              "topic_lines": [
+                129416
+              ],
+              "skill_lines": [
+                129453
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.vii",
+              "topic_lines": [
+                129417
+              ],
+              "skill_lines": [
+                129457
+              ]
+            },
+            {
+              "topic_id": "AL-Complexity:2.b.viii",
+              "topic_lines": [
+                129420,
+                129422
+              ],
+              "skill_lines": [
+                129457
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:129524",
+          "links": [
+            {
+              "topic_id": "AL-Models:1",
+              "topic_lines": [
+                129528
+              ],
+              "skill_lines": [
+                129558,
+                129560
+              ]
+            },
+            {
+              "topic_id": "AL-Models:1.a",
+              "topic_lines": [
+                129529
+              ],
+              "skill_lines": [
+                129558,
+                129560
+              ]
+            },
+            {
+              "topic_id": "AL-Models:2.a",
+              "topic_lines": [
+                129531
+              ],
+              "skill_lines": [
+                129558,
+                129560
+              ]
+            },
+            {
+              "topic_id": "AL-Models:1.b",
+              "topic_lines": [
+                129534
+              ],
+              "skill_lines": [
+                129564,
+                129566
+              ]
+            },
+            {
+              "topic_id": "AL-Models:2.b",
+              "topic_lines": [
+                129535
+              ],
+              "skill_lines": [
+                129564,
+                129566
+              ]
+            },
+            {
+              "topic_id": "AL-Models:1.d",
+              "topic_lines": [
+                129537
+              ],
+              "skill_lines": [
+                129568
+              ]
+            },
+            {
+              "topic_id": "AL-Models:2.d",
+              "topic_lines": [
+                129538
+              ],
+              "skill_lines": [
+                129568
+              ]
+            },
+            {
+              "topic_id": "AL-Models:1.c",
+              "topic_lines": [
+                129541
+              ],
+              "skill_lines": [
+                129570
+              ]
+            },
+            {
+              "topic_id": "AL-Models:2.c",
+              "topic_lines": [
+                129541
+              ],
+              "skill_lines": [
+                129570
+              ]
+            },
+            {
+              "topic_id": "AL-Models:2",
+              "topic_lines": [
+                129545
+              ],
+              "skill_lines": [
+                129578
+              ]
+            },
+            {
+              "topic_id": "AL-Models:4",
+              "topic_lines": [
+                129547
+              ],
+              "skill_lines": [
+                129580
+              ]
+            },
+            {
+              "topic_id": "AL-Models:5",
+              "topic_lines": [
+                129549
+              ],
+              "skill_lines": [
+                129582
+              ]
+            },
+            {
+              "topic_id": "AL-Models:6",
+              "topic_lines": [
+                129550
+              ],
+              "skill_lines": [
+                129586
+              ]
+            },
+            {
+              "topic_id": "AL-Models:6.a",
+              "topic_lines": [
+                129551
+              ],
+              "skill_lines": [
+                129586
+              ]
+            }
+          ]
+        },
+        {
+          "row_id": "AL:row:129645",
+          "links": [
+            {
+              "topic_id": "AL-SEP:1",
+              "topic_lines": [
+                129649
+              ],
+              "skill_lines": [
+                129663
+              ]
+            },
+            {
+              "topic_id": "AL-SEP:2",
+              "topic_lines": [
+                129651
+              ],
+              "skill_lines": [
+                129663
+              ]
+            },
+            {
+              "topic_id": "AL-SEP:4",
+              "topic_lines": [
+                129653
+              ],
+              "skill_lines": [
+                129663
+              ]
+            },
+            {
+              "topic_id": "AL-SEP:5",
+              "topic_lines": [
+                129655
+              ],
+              "skill_lines": [
+                129663
+              ]
+            },
+            {
+              "topic_id": "AL-SEP:6",
+              "topic_lines": [
+                129656
+              ],
+              "skill_lines": [
+                129663
+              ]
+            },
+            {
+              "topic_id": "AL-SEP:7",
+              "topic_lines": [
+                129658
+              ],
+              "skill_lines": [
+                129663
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AL-2026-12-21-03",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "The detailed AL core-topic table supplies CS Core rows only. Retain all 38 KA Core topics and their explicit body classifications; preserve empty recommended skill lists rather than infer ACM recommendations from illustrative learning outcomes or CS Core groups.",
+      "source_locator": "cs2023-html: AL Body of Knowledge and CS-only detailed table, rows 128549\u2013129645.",
+      "issue_ids": [
+        "missing-skill:AL-Foundational:14:92170",
+        "missing-skill:AL-Foundational:14.a:92174",
+        "missing-skill:AL-Foundational:14.b:92180",
+        "missing-skill:AL-Foundational:15:92186",
+        "missing-skill:AL-Foundational:15.a:92190",
+        "missing-skill:AL-Foundational:15.b:92194",
+        "missing-skill:AL-Foundational:16:92198",
+        "missing-skill:AL-Foundational:16.a:92201",
+        "missing-skill:AL-Foundational:16.b:92206",
+        "missing-skill:AL-Foundational:16.c:92210",
+        "missing-skill:AL-Strategies:4:92449",
+        "missing-skill:AL-Strategies:4.a:92453",
+        "missing-skill:AL-Strategies:4.b:92457",
+        "missing-skill:AL-Strategies:4.c:92461",
+        "missing-skill:AL-Complexity:6:92678",
+        "missing-skill:AL-Complexity:7:92682",
+        "missing-skill:AL-Complexity:8:92686",
+        "missing-skill:AL-Complexity:9:92690",
+        "missing-skill:AL-Complexity:9.a:92694",
+        "missing-skill:AL-Complexity:9.a.i:92698",
+        "missing-skill:AL-Complexity:9.a.ii:92704",
+        "missing-skill:AL-Complexity:9.b:92710",
+        "missing-skill:AL-Complexity:9.b.i:92714",
+        "missing-skill:AL-Complexity:9.b.ii:92721",
+        "missing-skill:AL-Models:7:92926",
+        "missing-skill:AL-Models:8:92930",
+        "missing-skill:AL-Models:8.a:92934",
+        "missing-skill:AL-Models:8.b:92938",
+        "missing-skill:AL-Models:9:92942",
+        "missing-skill:AL-Models:9.a:92946",
+        "missing-skill:AL-Models:10:92951",
+        "missing-skill:AL-Models:11:92955",
+        "missing-skill:AL-Models:12:92959",
+        "missing-skill:AL-Models:13:92964",
+        "missing-skill:AL-Models:13.a:92968",
+        "missing-skill:AL-Models:13.b:92973",
+        "missing-skill:AL-Models:13.c:92978",
+        "missing-skill:AL-SEP:8:93248"
+      ],
+      "action": "accept_source",
+      "patches": []
+    },
+    {
+      "id": "AL-2026-12-21-04",
+      "reviewer": "Instructor Mike (approved in discussion)",
+      "date": "2026-12-21",
+      "rationale": "The overview explicitly allocates 32 CS Core and 32 KA Core hours. The detailed table supplies mixed/grouped numeric CS components totaling 40, including combined groups, and has no separately comparable KA Core detail. Preserve the original scalar and component evidence and the not_comparable bases. The prose note explicitly assigns 9 additional CS Core hours counted in SDF and 3 in MSF to AL-Foundational; record these as shared and link to the exact prose source. The KU gross is 23 (11 allocated plus 12 counted elsewhere) and the KU-derived AL gross is 44 (32 allocated plus 12 shared). The overview total row's 32 allocated hours and raw values remain unchanged; avoid double-counting these already allocated hours. AL-SEP is included in SEP hours but the source supplies no separate numeric allocation.",
+      "source_locator": "cs2023-html: AL overview total row line 91977, prose lines 92003\u201392010, and detailed hour cell locators in issue_ids; cs2023-publication: printed page 88 and pages 319\u2013321.",
+      "issue_ids": [
+        "non-scalar-hour-cell:AL:hours:128953:128953",
+        "non-scalar-hour-cell:AL:hours:129037:129037",
+        "non-scalar-hour-cell:AL:hours:129127:129127",
+        "non-scalar-hour-cell:AL:hours:129302:129302",
+        "non-scalar-hour-cell:AL:hours:129466:129466",
+        "non-scalar-hour-cell:AL:hours:129595:129595",
+        "non-scalar-hour-cell:AL:hours:129672:129672",
+        "hour-table-reconciliation:AL:cs_core:91771",
+        "hour-table-reconciliation:AL:ka_core:91771"
+      ],
+      "action": "patch",
+      "patches": [
+        {
+          "op": "replace",
+          "path": "/knowledge_units/0/core_hours/shared_cs_core",
+          "expected": [],
+          "value": [
+            {
+              "ka_id": "SDF",
+              "hours": 9.0
+            },
+            {
+              "ka_id": "MSF",
+              "hours": 3.0
+            }
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/knowledge_units/0/core_hours/gross_cs_core",
+          "expected": 11.0,
+          "value": 23.0
+        },
+        {
+          "op": "replace",
+          "path": "/hour_reconciliation/cs_core/overview_gross",
+          "expected": 32.0,
+          "value": 44.0
+        },
+        {
+          "op": "add",
+          "path": "/relationships/-",
+          "value": {
+            "type": "shared_core_hours",
+            "from_id": "AL-Foundational",
+            "to_id": "SDF",
+            "hours": 9.0,
+            "core": "cs_core",
+            "location": {
+              "source_id": "cs2023-html",
+              "line": 92003,
+              "anchor": null
+            }
+          }
+        },
+        {
+          "op": "add",
+          "path": "/relationships/-",
+          "value": {
+            "type": "shared_core_hours",
+            "from_id": "AL-Foundational",
+            "to_id": "MSF",
+            "hours": 3.0,
+            "core": "cs_core",
+            "location": {
+              "source_id": "cs2023-html",
+              "line": 92003,
+              "anchor": null
+            }
+          }
+        }
+      ]
+    }
+  ]
 }
