@@ -1,0 +1,34 @@
+# GC-STEM Non-Course Git attributes
+
+# Normalize text files across platforms
+* text=auto eol=lf
+
+# Windows batch scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Documents
+*.docx binary
+*.pdf  binary
+*.pptx binary
+*.xlsx binary
+
+# Images
+*.gif  binary
+*.ico  binary
+*.jpeg binary
+*.jpg  binary
+*.png  binary
+*.webp binary
+
+# Audio and video
+*.mp3 binary
+*.mp4 binary
+*.wav binary
+*.mov binary
+
+# Archives
+*.7z  binary
+*.gz  binary
+*.tar binary
+*.zip binary

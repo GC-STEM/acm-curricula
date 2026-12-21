@@ -1,0 +1,6 @@
+{
+  "include": [".github/ci", "scripts"],
+  "exclude": ["**/__pycache__", "**/node_modules", ".venv"],
+  "typeCheckingMode": "strict",
+  "extraPaths": ["scripts", ".github/ci"]
+}
