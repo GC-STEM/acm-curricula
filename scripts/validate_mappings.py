@@ -189,6 +189,14 @@ def mapping_errors(
             "assesses",
         }:
             errors.append(f"Full coverage requires covers or assesses: {record_id}")
+        if (
+            record.get("coverage_basis", "unspecified")
+            not in {"unspecified", "observed_attainment"}
+            and record.get("skill_attainment", "unknown") != "unknown"
+        ):
+            errors.append(
+                f"Skill attainment requires observed attainment evidence: {record_id}"
+            )
         if ref["kind"] == "outcome_group" and record["relation"] in {
             "covers",
             "assesses",

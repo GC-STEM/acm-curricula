@@ -125,6 +125,42 @@ class MappingReadinessTests(unittest.TestCase):
             any("manifest" in e for e in mapping_errors(self.mapping, self.index))
         )
 
+    def test_planned_coverage_separate_from_observed_and_legacy(self) -> None:
+        planned = {
+            **self.record,
+            "status": "reviewed",
+            "reviewer": "Example reviewer",
+            "relation": "covers",
+            "coverage": "partial",
+            "coverage_basis": "planned",
+        }
+        observed = {
+            **planned,
+            "coverage": "full",
+            "coverage_basis": "observed_delivery",
+        }
+        unspecified = {k: v for k, v in planned.items() if k != "coverage_basis"}
+        stats = direct_summary([planned, observed, unspecified])
+        self.assertEqual(stats["reviewed_planned_covers_levels"], "partial")
+        self.assertEqual(
+            stats["reviewed_covers_by_basis"],
+            '{"observed_delivery": ["full"], "planned": ["partial"], "unspecified": ["partial"]}',
+        )
+        self.mapping["assertions"] = [planned]
+        self.assertEqual(schema_errors(self.mapping), [])
+        self.assertEqual(
+            mapping_errors(self.mapping, self.index, require_reviewed=True), []
+        )
+        planned["skill_attainment"] = "develop"
+        self.assertTrue(
+            any(
+                "observed attainment" in e
+                for e in mapping_errors(self.mapping, self.index)
+            )
+        )
+        planned["coverage_basis"] = "observed_attainment"
+        self.assertEqual(mapping_errors(self.mapping, self.index), [])
+
     def test_source_relationship_resolution(self) -> None:
         relations = [
             {

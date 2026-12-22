@@ -152,6 +152,17 @@
               "full"
             ]
           },
+          "coverage_basis": {
+            "description": "Evidence basis for the coverage claim, not review status or skill attainment. Omission is unspecified for older mappings.",
+            "enum": [
+              "unspecified",
+              "planned",
+              "instructional_material",
+              "assessment_specification",
+              "observed_delivery",
+              "observed_attainment"
+            ]
+          },
           "skill_attainment": {
             "enum": [
               "unknown",

@@ -32,6 +32,18 @@ def direct_summary(records: list[Json]) -> Json:
         levels = {r["coverage"] for r in reviewed if r["relation"] == relation}
         # Multiple partial assertions are NOT automatically full coverage.
         result[f"reviewed_{relation}_levels"] = "; ".join(sorted(levels))
+        by_basis: dict[str, set[str]] = defaultdict(set)
+        for record in reviewed:
+            if record["relation"] == relation:
+                by_basis[record.get("coverage_basis", "unspecified")].add(
+                    record["coverage"]
+                )
+        result[f"reviewed_{relation}_by_basis"] = json.dumps(
+            {key: sorted(values) for key, values in sorted(by_basis.items())}
+        )
+        result[f"reviewed_planned_{relation}_levels"] = "; ".join(
+            sorted(by_basis.get("planned", set()))
+        )
     return result
 
 
@@ -69,6 +81,7 @@ def build_reports(
                 "external_text": manifest[key]["text"],
                 "relation": record["relation"],
                 "coverage": record["coverage"],
+                "coverage_basis": record.get("coverage_basis", "unspecified"),
                 "skill_attainment": record["skill_attainment"],
                 "mapping_status": record["status"],
                 "reviewer": record["reviewer"],
@@ -146,6 +159,10 @@ def main() -> None:
         "link_status",
         "reviewed_covers_levels",
         "reviewed_assesses_levels",
+        "reviewed_covers_by_basis",
+        "reviewed_assesses_by_basis",
+        "reviewed_planned_covers_levels",
+        "reviewed_planned_assesses_levels",
     ]
     out = args.output
     write_csv(
@@ -157,6 +174,7 @@ def main() -> None:
             "external_text",
             "relation",
             "coverage",
+            "coverage_basis",
             "skill_attainment",
             "mapping_status",
             "reviewer",
@@ -174,13 +192,34 @@ def main() -> None:
         external,
     )
     groups = Counter(
-        (r["ka_id"], r["kind"], r["core"] or "", r["link_status"]) for r in targets
+        (
+            r["ka_id"],
+            r["kind"],
+            r["core"] or "",
+            r["link_status"],
+            r["reviewed_planned_covers_levels"],
+        )
+        for r in targets
     )
     write_csv(
         out / "target-coverage-summary.csv",
-        ["ka_id", "kind", "core", "link_status", "count"],
         [
-            {"ka_id": k[0], "kind": k[1], "core": k[2], "link_status": k[3], "count": n}
+            "ka_id",
+            "kind",
+            "core",
+            "link_status",
+            "reviewed_planned_covers_levels",
+            "count",
+        ],
+        [
+            {
+                "ka_id": k[0],
+                "kind": k[1],
+                "core": k[2],
+                "link_status": k[3],
+                "reviewed_planned_covers_levels": k[4],
+                "count": n,
+            }
             for k, n in sorted(groups.items())
         ],
     )
@@ -189,6 +228,15 @@ def main() -> None:
         "scope": "collected CS2023 records; direct assertions only",
         "external_scope_declared": "external_entities" in mapping,
         "assertion_status_counts": dict(Counter(r["mapping_status"] for r in review)),
+        "assertion_relation_counts": dict(Counter(r["relation"] for r in review)),
+        "reviewed_coverage_basis_counts": dict(
+            Counter(
+                r["coverage_basis"] for r in review if r["mapping_status"] == "reviewed"
+            )
+        ),
+        "reviewed_planned_cover_target_count": sum(
+            bool(r["reviewed_planned_covers_levels"]) for r in targets
+        ),
         "target_link_counts": dict(Counter(r["link_status"] for r in targets)),
         "external_link_counts": dict(Counter(r["link_status"] for r in external)),
         "limitations": [
@@ -196,6 +244,8 @@ def main() -> None:
             "Candidate matches do not establish reviewed coverage or attainment.",
             "Coverage is not inherited across topics, outcomes, cross-references or external hierarchy.",
             "Reviewed covers and assesses levels are separate; partial claims are not summed.",
+            "Reviewed planned coverage describes documented design intent, not verified delivery or attainment.",
+            "Aggregate reviewed coverage levels combine evidence bases; use the by-basis and planned columns to distinguish them.",
             "Without a declared external scope, only referenced external entities are counted.",
         ],
     }

@@ -37,6 +37,16 @@ rationale and review status. Topic correspondence alone is insufficient to
 establish full coverage or attained proficiency. `unknown` is preferable to
 an unwarranted claim. Mapping data does not modify the canonical source.
 
+The optional `coverage_basis` records whether a coverage claim is based
+on planning, instructional material, assessment specification, observed
+delivery, or observed attainment. Older assertions without a basis are
+`unspecified`, not assumed to be observed. Reviewing a planned mapping
+validates a correspondence in the intended design; it does not approve
+the course, establish delivery, or demonstrate attained proficiency.
+An explicit evidence basis other than observed attainment requires
+local skill attainment to remain unknown, independently of publisher
+skill recommendations.
+
 ```powershell
 python scripts/validate_mappings.py .optional/cs2023/mappings/cs370-module-pilot.json
 python scripts/validate_mappings.py .optional/cs2023/mappings/ai-concentration-competency-pilot.json
@@ -88,6 +98,14 @@ hierarchy. Reviewed covers and assesses claims are kept separate;
 multiple partial claims are not summed to full coverage. Full coverage
 requires an explicit covers or assesses assertion. Related, supporting
 and prerequisite links do not establish full coverage.
+
+The assertion export carries `coverage_basis`. Aggregate
+`reviewed_covers_levels` and `reviewed_assesses_levels` are retained
+for compatibility but combine bases. Use `reviewed_covers_by_basis`,
+`reviewed_assesses_by_basis` and the explicit
+`reviewed_planned_covers_levels` / `reviewed_planned_assesses_levels`
+columns to distinguish them. Planned levels are design evidence, not
+delivered or attained coverage.
 
 Keep JSON as the editable canonical mapping, not the CSV outputs. Review
 each assertion against the pinned source and appropriate institutional
